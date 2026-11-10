@@ -1,0 +1,25 @@
+{% extends 'students/base.html' %}
+
+{% block body %}
+<div style="background:#fff; padding:25px; border-radius:8px; border:1px solid #e2e8f0;">
+  <h2 style="color:#0b4ea2; margin-bottom:15px;">🎓 Оқу ақысының жеңілдігіне (Скидка) өтінім</h2>
+  <p style="color:#64748b; margin-bottom:15px;">Жеңілдік түрін таңдап, транскрипт пен растаушы құжаттарды жүктеңіз[cite: 6].</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div style="margin-bottom:15px;">
+      <label style="font-weight:bold; display:block; margin-bottom:5px;">Жеңілдік негізі:</label>
+      <select name="discount_type" style="width:100%; padding:10px; border-radius:6px; border:1px solid #cbd5e1;">
+        <option>Оқу үздігі (GPA 3.0+ / 15% скидка)</option>
+        <option>«Алтын белгі» / Үздік аттестат (50% скидка)</option>
+        <option>Көпбалалы отбасы (GPA 2.5+ / 20%-30% скидка)</option>
+        <option>Спорт шебері (20%-30% скидка)</option>
+      </select>
+    </div>
+    <div style="margin-bottom:15px;">
+      <label style="font-weight:bold; display:block; margin-bottom:5px;">Транскрипт және құжаттар (PDF):</label>
+      <input type="file" name="documents" accept=".pdf" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px;">
+    </div>
+    <button type="submit" style="background:#0b4ea2; color:#fff; padding:10px 20px; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">Өтінім жіберу</button>
+  </form>
+</div>
+{% endblock %}

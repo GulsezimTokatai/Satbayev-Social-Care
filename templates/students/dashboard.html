@@ -1,0 +1,258 @@
+{% extends 'students/base.html' %}
+
+{% block body %}
+<style>
+  .page-layout {
+    display: grid;
+    grid-template-columns: 1fr 310px;
+    gap: 30px;
+    align-items: start;
+  }
+
+  .stats-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+  }
+  .stat-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
+  .stat-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+  .stat-info .stat-num {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0b4ea2;
+    line-height: 1.2;
+  }
+  .stat-info .stat-label {
+    font-size: 11.5px;
+    color: #64748b;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  .article-content {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 24px;
+    line-height: 1.7;
+    font-size: 14px;
+    color: #2b2b2b;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
+  .article-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0b4ea2;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #edf2f7;
+    padding-bottom: 10px;
+  }
+  .article-content h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0b4ea2;
+    margin: 20px 0 8px 0;
+    text-transform: uppercase;
+  }
+  .article-content p {
+    margin-bottom: 12px;
+    text-align: justify;
+  }
+  .article-content ul {
+    margin-left: 20px;
+    margin-bottom: 16px;
+  }
+  .article-content li {
+    margin-bottom: 6px;
+  }
+
+  .info-contact-box {
+    background: #ebf8ff;
+    border-left: 4px solid #0b4ea2;
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    font-size: 13px;
+  }
+
+  .side-section {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .custom-side-menu {
+    background: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #cbb26a;
+    padding: 15px 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .custom-side-menu a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    color: #1e293b;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13.5px;
+    border-bottom: 1px solid #e2e8f0;
+    transition: color 0.2s;
+  }
+  .custom-side-menu a:last-child { border-bottom: none; }
+  .custom-side-menu a:hover, .custom-side-menu a.active { color: #0b4ea2; }
+
+  .apply-btn-block {
+    background: #0b4ea2;
+    color: #fff;
+    padding: 12px;
+    border-radius: 6px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 13.5px;
+    display: block;
+    box-shadow: 0 2px 6px rgba(11,78,162,0.2);
+  }
+  .apply-btn-block:hover { background: #083a7a; }
+
+  .news-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 18px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
+  .news-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0b4ea2;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .news-item { font-size: 12.5px; border-bottom: 1px dashed #e2e8f0; padding: 8px 0; }
+  .news-item:last-child { border-bottom: none; }
+  .news-date { font-size: 10.5px; color: #94a3b8; display: block; }
+</style>
+
+<!-- СТАТИСТИКА БЛОКТАРЫ -->
+<div class="stats-container">
+  <div class="stat-card">
+    <div class="stat-icon" style="background: #e0f2fe; color: #0284c7;">📂</div>
+    <div class="stat-info">
+      <div class="stat-num" data-kk="0 өтінім" data-ru="0 заявок" data-en="0 applications">0 өтінім</div>
+      <div class="stat-label" data-kk="Менің өтінімдерім" data-ru="Мои заявки" data-en="My Applications">Менің өтінімдерім</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background: #dcfce7; color: #16a34a;">🪪</div>
+    <div class="stat-info">
+      <div class="stat-num" data-kk="Белгіленбеген" data-ru="Не указан" data-en="Not specified">Белгіленбеген</div>
+      <div class="stat-label" data-kk="Әлеуметтік статус" data-ru="Социальный статус" data-en="Social Status">Әлеуметтік статус</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background: #fef3c7; color: #d97706;">🎓</div>
+    <div class="stat-info">
+      <div class="stat-num" data-kk="Ашық" data-ru="Открыт" data-en="Open">Ашық</div>
+      <div class="stat-label" data-kk="Қабылдау кезеңі" data-ru="Период приема" data-en="Admission Period">Қабылдау кезеңі</div>
+    </div>
+  </div>
+</div>
+
+<!-- НЕГІЗГІ ҚҰРЫЛЫМ -->
+<div class="page-layout">
+
+  <!-- СОЛ ЖАҚ МАЗМҰНЫ -->
+  <article class="article-content">
+    <h1 class="article-title" data-kk="Satbayev Social Care — Әлеуметтік қолдау платформасы" data-ru="Satbayev Social Care — Платформа социальной поддержки" data-en="Satbayev Social Care — Social Support Platform">Satbayev Social Care — Әлеуметтік қолдау платформасы</h1>
+
+    <div class="info-contact-box">
+      <b>📍 <span data-kk="Әлеуметтік бөлім байланысы:" data-ru="Контакты социального отдела:" data-en="Social Department Contacts:">Әлеуметтік бөлім байланысы:</span></b> ГМК, 224 кабинет | <b>Тел:</b> 320-40-75 | <b><span data-kk="Жұмыс уақыты:" data-ru="График работы:" data-en="Working hours:">Жұмыс уақыты:</span></b> 09:00–17:00
+    </div>
+
+    <p data-kk="«Satbayev Social Care» веб-платформасы — Сәтбаев Университетінің әлеуметтік бөлімінің барлық процестерін біріктіруге арналған. Бұл жерде студенттер өздерінің әлеуметтік статусын растап, оқу ақысының жеңілдігіне, ONAY көлік картасына, анықтамаларға (029, 04, 02) және стипендиялық үстемелерге онлайн өтінім бере алады." data-ru="Веб-платформа «Satbayev Social Care» предназначена для объединения всех процессов социального отдела Satbayev University. Здесь студенты могут подтвердить свой социальный статус, подать онлайн-заявку на скидку по оплате обучения, проездную карту ONAY, справки (029, 04, 02) и надбавки к стипендии." data-en="The 'Satbayev Social Care' web platform connects all social department services of Satbayev University. Here students can confirm social status, apply online for tuition discounts, ONAY transit cards, certificates (029, 04, 02), and scholarship bonuses.">
+      «Satbayev Social Care» веб-платформасы — Сәтбаев Университетінің әлеуметтік бөлімінің барлық процестерін біріктіруге арналған. Бұл жерде студенттер өздерінің әлеуметтік статусын растап, оқу ақысының жеңілдігіне, ONAY көлік картасына, анықтамаларға (029, 04, 02) және стипендиялық үстемелерге онлайн өтінім бере алады.
+    </p>
+
+    <h3 data-kk="1. ӘЛЕУМЕТТІК СТАТУС САНАТТАРЫ ЖӘНЕ ҚҰЖАТТАР:" data-ru="1. КАТЕГОРИИ СОЦИАЛЬНОГО СТАТУСА И ДОКУМЕНТЫ:" data-en="1. SOCIAL STATUS CATEGORIES & DOCUMENTS:">1. ӘЛЕУМЕТТІК СТАТУС САНАТТАРЫ ЖӘНЕ ҚҰЖАТТАР:</h3>
+    <p data-kk="Әлеуметтік статус семестр сайын (жылына 2 рет) жиналады. Өтінім беруге арналған негізгі санаттар:" data-ru="Социальный статус собирается каждый семестр (2 раза в год). Основные категории для подачи заявки:" data-en="Social status is collected every semester (twice a year). Main categories for application:">Әлеуметтік статус семестр сайын (жылына 2 рет) жиналады. Өтінім беруге арналған негізгі санаттар:</p>
+    <ul>
+      <li><b data-kk="Жетім балалар мен қамқорлықсыз қалғандар (23 жасқа дейін):" data-ru="Дети-сироты и оставшиеся без попечения (до 23 лет):" data-en="Orphans and without parental care (under 23):">Жетім балалар мен қамқорлықсыз қалғандар (23 жасқа дейін):</b> <span data-kk="Туу туралы куәлік, жеке куәлік, ата-анасының қайтыс болу куәлігі." data-ru="Свидетельство о рождении, удостоверение личности, свидетельство о смерти родителей." data-en="Birth certificate, ID card, parents death certificate.">Туу туралы куәлік, жеке куәлік, ата-анасының қайтыс болу куәлігі.</span></li>
+      <li><b data-kk="Көпбалалы отбасы (4 және одан көп бала):" data-ru="Многодетная семья (4 и более детей):" data-en="Large family (4 or more children):">Көпбалалы отбасы (4 және одан көп бала):</b> <span data-kk="Студенттің және барлық балалардың туу туралы куәліктері, 18-ден асқан балаларға оқу орнынан анықтама." data-ru="Свидетельства о рождении студента и всех детей, справка с места учебы для детей старше 18 лет." data-en="Birth certificates of student and all children, enrollment certs for kids over 18.">Студенттің және барлық балалардың туу туралы куәліктері, 18-ден асқан балаларға оқу орнынан анықтама.</span></li>
+      <li><b data-kk="Толық емес отбасы:" data-ru="Неполная семья:" data-en="Single-parent family:">Толық емес отбасы:</b> <span data-kk="Ажырасқаны туралы куәлік немесе ата-анасының біреуінің қайтыс болу куәлігі." data-ru="Свидетельство о расторжении брака или свидетельство о смерти одного из родителей." data-en="Divorce certificate or death certificate of one parent.">Ажырасқаны туралы куәлік немесе ата-анасының біреуінің қайтыс болу куәлігі.</span></li>
+      <li><b data-kk="Мүгедектігі бар студенттер немесе мүгедек отбасылар (I–III топ):" data-ru="Студенты с инвалидностью или семьи инвалидов (I–III группы):" data-en="Students with disabilities or disabled families (Groups I-III):">Мүгедектігі бар студенттер немесе мүгедек отбасылар (I–III топ):</b> <span data-kk="Көк қағаз (мүгедектік справкасы) және дәрігер қорытындысы." data-ru="Справка об инвалидности и заключение врача." data-en="Disability certificate and medical report.">Көк қағаз (мүгедектік справкасы) және дәрігер қорытындысы.</span></li>
+    </ul>
+
+    <h3 data-kk="2. ОҚУ АҚЫСЫНЫҢ ЖЕҢІЛДІКТЕРІ (СКИДКАЛАР):" data-ru="2. СКИДКИ НА ОБУЧЕНИЕ:" data-en="2. TUITION DISCOUNTS:">2. ОҚУ АҚЫСЫНЫҢ ЖЕҢІЛДІКТЕРІ (СКИДКАЛАР):</h3>
+    <ul>
+      <li><b data-kk="«Алтын белгі» / Үздік аттестат (ЕНТ 80–100 балл):" data-ru="«Алтын белгі» / Аттестат с отличием (ЕНТ 80–100 баллов):" data-en="Altyn Belgi / Honors Cert (UNT 80-100 pts):">«Алтын белгі» / Үздік аттестат (ЕНТ 80–100 балл):</b> 50% <span data-kk="жеңілдік." data-ru="скидка." data-en="discount.">жеңілдік.</span></li>
+      <li><b data-kk="Оқу үздіктері (GPA 3.0 және одан жоғары):" data-ru="Отличники учебы (GPA 3.0 и выше):" data-en="Honor students (GPA 3.0+):">Оқу үздіктері (GPA 3.0 және одан жоғары):</b> 15% <span data-kk="жеңілдік." data-ru="скидка." data-en="discount.">жеңілдік.</span></li>
+      <li><b data-kk="Жетімдер (GPA 2.5+):" data-ru="Сироты (GPA 2.5+):" data-en="Orphans (GPA 2.5+):">Жетімдер (GPA 2.5+):</b> 50% <span data-kk="жеңілдік." data-ru="скидка." data-en="discount.">жеңілдік.</span></li>
+      <li><b data-kk="Көпбалалы отбасылар (GPA 2.5+):" data-ru="Многодетные семьи (GPA 2.5+):" data-en="Large families (GPA 2.5+):">Көпбалалы отбасылар (GPA 2.5+):</b> 4 <span data-kk="бала — 20%, 5 және одан көп бала — 30%." data-ru="детей — 20%, 5 и более детей — 30%." data-en="children — 20%, 5+ children — 30%.">бала — 20%, 5 және одан көп бала — 30%.</span></li>
+    </ul>
+  </article>
+
+  <!-- ОҢ ЖАҚ САЙДБАР -->
+  <aside class="side-section">
+    <nav class="custom-side-menu">
+      <a href="{% url 'students:dashboard' %}" class="active" data-kk="Басқару тақтасы" data-ru="Панель управления" data-en="Dashboard">Басқару тақтасы</a>
+      <a href="{% url 'students:apply' %}" data-kk="Әлеуметтік статус өтінімі" data-ru="Заявка на соц. статус" data-en="Social Status Application">Әлеуметтік статус өтінімі</a>
+      <a href="{% url 'students:my_applications' %}" data-kk="Өтінімдер тізімі" data-ru="Список заявок" data-en="My Applications">Өтінімдер тізімі</a>
+      <a href="{% url 'students:apply_discount' %}" data-kk="Оқу ақысының жеңілдігі (Скидка)" data-ru="Скидка на обучение" data-en="Tuition Discount">Оқу ақысының жеңілдігі (Скидка)</a>
+      <a href="{% url 'students:apply_onay' %}" data-kk="ONAY көлік картасы" data-ru="Транспортная карта ONAY" data-en="ONAY Transit Card">ONAY көлік картасы</a>
+      <a href="{% url 'students:request_certificate' %}" data-kk="Справка алу (029, 04, 02)" data-ru="Получение справок (029, 04, 02)" data-en="Certificates (029, 04, 02)">Справка алу (029, 04, 02)</a>
+      <a href="{% url 'students:dormitory_list' %}" data-kk="Жатақхана тізімі" data-ru="Список общежитий" data-en="Dormitory List">Жатақхана тізімі</a>
+      <a href="{% url 'students:stipend_bonus' %}" data-kk="Стипендияға үстеме" data-ru="Надбавка к стипендии" data-en="Scholarship Bonus">Стипендияға үстеме</a>
+      <a href="{% url 'students:chatbot' %}" data-kk="AI Көмекші (RAG Чат-бот)" data-ru="AI Помощник (Чат-бот)" data-en="AI Assistant (RAG Chatbot)">AI Көмекші (RAG Чат-бот)</a>
+    </nav>
+
+    <a href="{% url 'students:apply' %}" class="apply-btn-block" data-kk="📝 Өтінім беру (Форма)" data-ru="📝 Подать заявку (Форма)" data-en="📝 Submit Application">
+      📝 Өтінім беру (Форма)
+    </a>
+    <a href="{% url 'students:my_applications' %}" class="apply-btn-block" style="background:#475569;" data-kk="📂 Менің өтінімдерім" data-ru="📂 Мои заявки" data-en="📂 My Applications">
+      📂 Менің өтінімдерім
+    </a>
+
+    <div class="news-box">
+      <div class="news-title">🔔 <span data-kk="Хабарландырулар" data-ru="Объявления" data-en="Announcements">Хабарландырулар</span></div>
+      <div class="news-item">
+        <span class="news-date">10.11.2026</span>
+        <span data-kk="Күзгі семестрге әлеуметтік статус өтінімдерін қабылдау ашылды." data-ru="Открыт прием заявок на соц. статус на осенний семестр." data-en="Applications for social status for the fall semester are open.">Күзгі семестрге әлеуметтік статус өтінімдерін қабылдау ашылды.</span>
+      </div>
+      <div class="news-item">
+        <span class="news-date">08.11.2026</span>
+        <span data-kk="ONAY карталары бойынша Kaspi.kz төлемдері жаңартылды." data-ru="Обновлены платежи Kaspi.kz по картам ONAY." data-en="Kaspi.kz payments for ONAY cards updated.">ONAY карталары бойынша Kaspi.kz төлемдері жаңартылды.</span>
+      </div>
+    </div>
+  </aside>
+
+</div>
+{% endblock %}

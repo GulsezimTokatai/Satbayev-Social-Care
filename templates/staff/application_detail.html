@@ -1,0 +1,153 @@
+{% extends 'staff/base.html' %}
+
+{% block title %}Өтінім #{{ application.id }} - Satbayev Social Care{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <!-- Жоғарғы қайту батырмасы мен статус -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 border-bottom pb-3">
+        <div class="d-flex align-items-center gap-3">
+            <a href="{% url 'staff_panel:applications_list' %}" class="btn btn-light border btn-sm text-secondary px-3 shadow-sm rounded-2">
+                <i class="bi bi-arrow-left me-1"></i> Кері
+            </a>
+            <h4 class="mb-0 fw-bold text-dark">
+                Өтінім #ID {{ application.id }}: <span class="text-primary">{{ application.social_status_type }}</span>
+            </h4>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            {% if application.status == 'approved' %}
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fs-6 rounded-2">
+                    <i class="bi bi-check-circle-fill me-1"></i> {{ application.get_status_display }}
+                </span>
+            {% elif application.status == 'pending' %}
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2 fs-6 rounded-2">
+                    <i class="bi bi-clock-history me-1"></i> {{ application.get_status_display }}
+                </span>
+            {% elif application.status == 'rejected' %}
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 fs-6 rounded-2">
+                    <i class="bi bi-x-circle-fill me-1"></i> {{ application.get_status_display }}
+                </span>
+            {% else %}
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fs-6 rounded-2">
+                    {{ application.get_status_display }}
+                </span>
+            {% endif %}
+            <span class="text-muted small ms-2"><i class="bi bi-calendar3 me-1"></i>Күні: {{ application.submitted_at|date:"d.m.Y" }}</span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Сол жақ бөлік: Студент туралы ақпарат және құжаттар -->
+        <div class="col-lg-8">
+            <!-- Студент туралы ақпарат -->
+            <div class="card shadow-sm border-0 rounded-3 mb-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
+                        <i class="bi bi-person-vcard text-primary"></i> Студент туралы ақпарат
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted small">Аты-жөні:</p>
+                            <h6 class="fw-bold text-dark">{{ application.student.get_full_name|default:application.student.username }}</h6>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted small">Student ID:</p>
+                            <h6 class="fw-bold text-primary">#{{ application.student.id }}</h6>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted small">Факультет:</p>
+                            <h6 class="fw-bold text-dark">Ақпараттық технологиялар</h6>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted small">Тобы:</p>
+                            <h6 class="fw-bold text-dark">IS-21</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Жүктелген құжаттар -->
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
+                        <i class="bi bi-folder-check text-primary"></i> Жүктелген құжаттар
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    {% if application.document_file %}
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center p-3 border rounded-3 bg-light gap-3">
+                        <div class="d-flex align-items-center gap-3 overflow-hidden">
+                            <div class="bg-white rounded-3 p-2 shadow-sm border">
+                                <i class="bi bi-file-earmark-pdf-fill text-danger fs-3"></i>
+                            </div>
+                            <div class="text-truncate">
+                                <span class="fw-medium text-dark d-block text-truncate">{{ application.document_file.name }}</span>
+                                <span class="text-muted small">PDF құжаты</span>
+                            </div>
+                        </div>
+                        <a href="{{ application.document_file.url }}" target="_blank" class="btn btn-outline-primary btn-sm px-4 rounded-2 shrink-0">
+                            <i class="bi bi-box-arrow-up-right me-1"></i> Қарау
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-file-earmark-x fs-2 d-block mb-2 opacity-50"></i>
+                        <p class="mb-0 small">Құжат жүктелмеген.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Оң жақ бөлік: Статусты өзгерту және студентке ескерту жазу -->
+        <div class="col-lg-4">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <!-- Статусты өзгерту карточкасы -->
+                <div class="card shadow-sm border-0 rounded-3 mb-4">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
+                            <i class="bi bi-sliders text-primary"></i> Статусты өзгерту
+                        </h6>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="mb-3">
+                            <select name="status" class="form-select form-select-sm rounded-2">
+                                <option value="pending" {% if application.status == 'pending' %}selected{% endif %}>Күтуде</option>
+                                <option value="reviewing" {% if application.status == 'reviewing' %}selected{% endif %}>Қаралуда</option>
+                                <option value="correction" {% if application.status == 'correction' %}selected{% endif %}>Қосымша құжаттар қажет</option>
+                                <option value="approved" {% if application.status == 'approved' %}selected{% endif %}>Расталды</option>
+                                <option value="rejected" {% if application.status == 'rejected' %}selected{% endif %}>Қабылданбады</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100 rounded-2 py-2 fw-semibold">
+                            <i class="bi bi-check2-circle me-1"></i> Статусты сақтау
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Студентке ескерту / қателік жазу -->
+                <div class="card shadow-sm border-0 rounded-3">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
+                            <i class="bi bi-chat-left-dots text-danger"></i> Студентке ескерту / қателік жазу
+                        </h6>
+                    </div>
+                    <div class="card-body p-3">
+                        <p class="text-muted small mb-3">Құжаттан қате табылса немесе түзету қажет болса, хабарлама жазыңыз:</p>
+                        <div class="mb-3">
+                            <textarea name="note_text" class="form-control rounded-2" rows="4" placeholder="Мысалы: Анықтама мерзімі өтіп кеткен, жаңасын жүктеңіз..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-danger btn-sm w-100 rounded-2 py-2 fw-semibold">
+                            <i class="bi bi-send me-1"></i> Студентке жіберу
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

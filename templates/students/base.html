@@ -1,0 +1,384 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Satbayev Social Care{% endblock %}</title>
+  
+  <style>
+    :root {
+      --top-blue: #0b4ea2;
+      --border-color: #e2e8f0;
+      --text-color: #1e293b;
+      --bg-main: #f4f6f9;
+      --card-bg: #ffffff;
+      --font-scale: 1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-color);
+      min-height: 100vh;
+      font-size: calc(14px * var(--font-scale));
+      transition: font-size 0.2s;
+    }
+
+    /* =========================================================
+       СӘТБАЕВ РЕСМИ САЙТЫНДАҒЫДАЙ 4 ТҮРЛІ ТҮС РЕЖИМІ (ЦВЕТА САЙТА)
+       ========================================================= */
+    /* 1. Ақ-Қара (Ч/Б Светлая) */
+    body.theme-wb {
+      --bg-main: #ffffff !important;
+      --card-bg: #ffffff !important;
+      --text-color: #000000 !important;
+      --top-blue: #000000 !important;
+      filter: grayscale(100%);
+    }
+
+    /* 2. Көк-Ақ (Голубая тема - 2-суреттегідей) */
+    body.theme-blue {
+      --bg-main: #87ceeb !important;
+      --card-bg: #b0e0e6 !important;
+      --text-color: #00008b !important;
+      --top-blue: #4682b4 !important;
+    }
+
+    /* 3. Қоңыр-Сары/Жасыл (Темно-коричневая - 3 және 4-суреттегідей) */
+    body.theme-dark-brown {
+      --bg-main: #2b1d0c !important;
+      --card-bg: #3d2b15 !important;
+      --text-color: #a3e635 !important;
+      --top-blue: #1c1308 !important;
+    }
+    body.theme-dark-brown .topbar,
+    body.theme-dark-brown .article-content,
+    body.theme-dark-brown .custom-side-menu,
+    body.theme-dark-brown .stat-card,
+    body.theme-dark-brown .news-box {
+      background: #3d2b15 !important;
+      color: #a3e635 !important;
+      border-color: #5c4018 !important;
+    }
+    body.theme-dark-brown a, body.theme-dark-brown h1, body.theme-dark-brown h2, body.theme-dark-brown h3 {
+      color: #a3e635 !important;
+    }
+
+    /* Суреттерді өшіру режимі */
+    body.hide-images img, body.hide-images .stat-icon { display: none !important; }
+    body.grayscale-images img { filter: grayscale(100%); }
+
+    /* =========================================================
+       1. ЖОҒАРҒЫ КӨК TOPBAR (ЕКІНШІ СҮРЕТТЕДЕГІДЕЙ)
+       ========================================================= */
+    .topbar {
+      height: 60px;
+      background: var(--top-blue);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 15px; }
+    .home-btn {
+      background: #ffffff;
+      color: var(--top-blue);
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 20px; font-size: 13px; }
+
+    .btn-accessibility {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid #ffffff;
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-accessibility:hover { background: rgba(255,255,255,0.25); }
+
+    .user-info { text-align: right; line-height: 1.2; }
+    .user-info .name { font-weight: 700; font-size: 13.5px; display: block; }
+    .user-info .role { font-size: 11px; opacity: 0.85; }
+
+    .user-avatar {
+      width: 38px;
+      height: 38px;
+      background: #ffffff;
+      color: var(--top-blue);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .btn-logout { background: none; border: none; color: #ffffff; cursor: pointer; font-size: 13px; font-weight: 600; }
+
+    .lang-column {
+      background: #ffffff;
+      color: var(--top-blue);
+      border-radius: 6px;
+      padding: 3px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .lang-btn { cursor: pointer; padding: 1px 6px; border-radius: 4px; color: var(--top-blue); width: 100%; text-align: center; }
+    .lang-btn.active { background: var(--top-blue); color: #ffffff; }
+
+    /* =========================================================
+       2. СӘТБАЕВ САЙТЫНДАҒЫДАЙ «ВЕРСИЯ ДЛЯ СЛАБОВИДЯЩИХ» ПАНЕЛІ
+       ========================================================= */
+    #acc-panel {
+      display: none;
+      background: #f8fafc;
+      border-bottom: 2px solid #cbd5e1;
+      padding: 10px 30px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      font-size: 12px;
+      color: #333;
+    }
+    #acc-panel.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 25px;
+      flex-wrap: wrap;
+    }
+
+    .acc-block { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .acc-block-title { font-size: 11px; font-weight: bold; color: #64748b; text-transform: uppercase; }
+    .acc-btn-group { display: flex; gap: 3px; }
+
+    .acc-btn-square {
+      width: 28px;
+      height: 24px;
+      border: 1px solid #94a3b8;
+      background: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      border-radius: 3px;
+    }
+    .acc-btn-square:hover { background: #cbd5e1; }
+
+    /* Түс квадраттары (Сәтбаев скриншотындай) */
+    .btn-color-w { background: #ffffff; color: #000; }
+    .btn-color-b { background: #000000; color: #fff; }
+    .btn-color-blue { background: #87ceeb; color: #00008b; }
+    .btn-color-brown { background: #2b1d0c; color: #a3e635; }
+
+    .btn-reset-normal {
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .main-container { max-width: 1150px; margin: 25px auto; padding: 0 20px; }
+  </style>
+</head>
+<body>
+
+<!-- СӘТБАЕВ РЕСМИ САЙТЫНДАҒЫ ДӘЛ СОЛ СЛАБОВИДЯЩИХ ПАНЕЛІ (1-СҮРЕТТЕДЕГІДЕЙ) -->
+<div id="acc-panel">
+  <!-- Размер шрифта -->
+  <div class="acc-block">
+    <span class="acc-block-title" data-kk="Размер шрифта" data-ru="Размер шрифта" data-en="Font size">Размер шрифта</span>
+    <div class="acc-btn-group">
+      <button class="acc-btn-square" onclick="changeFontSize(-0.15)">A-</button>
+      <button class="acc-btn-square" onclick="changeFontSize(0.15)">A+</button>
+    </div>
+  </div>
+
+  <!-- Цвета сайта (4 түрлі Ц батырмасы) -->
+  <div class="acc-block">
+    <span class="acc-block-title" data-kk="Цвета сайта" data-ru="Цвета сайта" data-en="Site colors">Цвета сайта</span>
+    <div class="acc-btn-group">
+      <button class="acc-btn-square btn-color-w" title="Белый/Черный" onclick="setSiteTheme('normal')">Ц</button>
+      <button class="acc-btn-square btn-color-b" title="Черный/Белый" onclick="setSiteTheme('theme-wb')">Ц</button>
+      <button class="acc-btn-square btn-color-blue" title="Голубой" onclick="setSiteTheme('theme-blue')">Ц</button>
+      <button class="acc-btn-square btn-color-brown" title="Темно-коричневый" onclick="setSiteTheme('theme-dark-brown')">Ц</button>
+    </div>
+  </div>
+
+  <!-- Изображения -->
+  <div class="acc-block">
+    <span class="acc-block-title" data-kk="Изображения" data-ru="Изображения" data-en="Images">Изображения</span>
+    <div class="acc-btn-group">
+      <button class="acc-btn-square" title="Черно-белые" onclick="setImageMode('grayscale')">📷</button>
+      <button class="acc-btn-square" title="Без изображений" onclick="setImageMode('hide')">🚫</button>
+      <button class="acc-btn-square" title="Обычные" onclick="setImageMode('normal')">✔</button>
+    </div>
+  </div>
+
+  <!-- Настройки / Сброс -->
+  <div class="acc-block">
+    <span class="acc-block-title" data-kk="Настройки" data-ru="Настройки" data-en="Settings">Настройки</span>
+    <button class="btn-reset-normal" onclick="resetAllAccSettings()" data-kk="Обычная версия сайта" data-ru="Обычная версия сайта" data-en="Normal version">
+      Обычная версия сайта
+    </button>
+  </div>
+</div>
+
+<!-- ЖОҒАРҒЫ КӨК TOPBAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <a href="{% url 'students:dashboard' %}" class="home-btn" title="Басты бет">🏠</a>
+  </div>
+
+  <div class="topbar-right">
+    <button class="btn-accessibility" onclick="toggleAccPanel()">
+      👁 <span data-kk="Версия для слабовидящих" data-ru="Версия для слабовидящих" data-en="Accessibility Version">Версия для слабовидящих</span>
+    </button>
+
+    {% if user.is_authenticated %}
+      <div class="user-info">
+        <span class="name">{{ user.get_full_name|default:user.username }}</span>
+        <span class="role" data-kk="Бакалавриат" data-ru="Бакалавриат" data-en="Undergraduate">Бакалавриат</span>
+      </div>
+
+      <div class="user-avatar">👤</div>
+
+      <form method="post" action="{% url 'students:logout' %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn-logout">🚪 <span data-kk="Шығу" data-ru="Выход" data-en="Logout">Шығу</span></button>
+      </form>
+    {% else %}
+      <a href="{% url 'students:login' %}" style="color:#fff; text-decoration:none; font-weight:bold;" data-kk="Кіру" data-ru="Войти" data-en="Login">Кіру</a>
+    {% endif %}
+
+    <!-- ТІЛДЕРДІ АУЫСТЫРУ БАҒАНЫ -->
+    <div class="lang-column">
+      <span class="lang-btn active" onclick="switchLanguage('kk', this)">Қаз</span>
+      <span class="lang-btn" onclick="switchLanguage('ru', this)">Рус</span>
+      <span class="lang-btn" onclick="switchLanguage('en', this)">Eng</span>
+    </div>
+  </div>
+</header>
+
+<main class="main-container">
+  {% block body %}
+  {% endblock %}
+</main>
+
+<script>
+  /* =========================================================
+     1. СӘТБАЕВ САЙТЫНДАҒЫДАЙ СЛАБОВИДЯЩИХ ЛОГИКАСЫ
+     ========================================================= */
+  function toggleAccPanel() {
+    const p = document.getElementById('acc-panel');
+    p.classList.toggle('active');
+  }
+
+  // Шрифт маштабы
+  let currentFontScale = parseFloat(localStorage.getItem('sat_font_scale')) || 1;
+  document.documentElement.style.setProperty('--font-scale', currentFontScale);
+
+  function changeFontSize(delta) {
+    currentFontScale += delta;
+    if (currentFontScale < 0.75) currentFontScale = 0.75;
+    if (currentFontScale > 1.6) currentFontScale = 1.6;
+    document.documentElement.style.setProperty('--font-scale', currentFontScale);
+    localStorage.setItem('sat_font_scale', currentFontScale);
+  }
+
+  // Түстерді ауыстыру (Сәтбаев ресми 4 түсі)
+  function setSiteTheme(themeClass) {
+    document.body.classList.remove('theme-wb', 'theme-blue', 'theme-dark-brown');
+    if (themeClass !== 'normal') {
+      document.body.classList.add(themeClass);
+    }
+    localStorage.setItem('sat_site_theme', themeClass);
+  }
+
+  // Суреттерді баптау
+  function setImageMode(mode) {
+    document.body.classList.remove('hide-images', 'grayscale-images');
+    if (mode === 'hide') document.body.classList.add('hide-images');
+    if (mode === 'grayscale') document.body.classList.add('grayscale-images');
+    localStorage.setItem('sat_img_mode', mode);
+  }
+
+  // Сброс (Обычная версия сайта)
+  function resetAllAccSettings() {
+    currentFontScale = 1;
+    document.documentElement.style.setProperty('--font-scale', 1);
+    document.body.classList.remove('theme-wb', 'theme-blue', 'theme-dark-brown', 'hide-images', 'grayscale-images');
+    localStorage.removeItem('sat_font_scale');
+    localStorage.removeItem('sat_site_theme');
+    localStorage.removeItem('sat_img_mode');
+    document.getElementById('acc-panel').classList.remove('active');
+  }
+
+  // Сақталған баптауларды қайта жүктеу
+  const savedTheme = localStorage.getItem('sat_site_theme');
+  if (savedTheme) setSiteTheme(savedTheme);
+  const savedImg = localStorage.getItem('sat_img_mode');
+  if (savedImg) setImageMode(savedImg);
+
+  /* =========================================================
+     2. ТІЛДЕРДІ АУЫСТЫРУ ЛОГИКАСЫ (ҚАЗ / РУС / ENG)
+     ========================================================= */
+  function switchLanguage(lang, btnElement) {
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+    if (btnElement) {
+      btnElement.classList.add('active');
+    } else {
+      const match = Array.from(document.querySelectorAll('.lang-btn')).find(b => b.textContent.toLowerCase().includes(lang === 'kk' ? 'қаз' : lang === 'ru' ? 'рус' : 'eng'));
+      if (match) match.classList.add('active');
+    }
+
+    document.querySelectorAll('[data-' + lang + ']').forEach(el => {
+      const text = el.getAttribute('data-' + lang);
+      if (text) {
+        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+          el.placeholder = text;
+        } else {
+          el.textContent = text;
+        }
+      }
+    });
+
+    localStorage.setItem('app_lang', lang);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const savedLang = localStorage.getItem('app_lang') || 'kk';
+    switchLanguage(savedLang, null);
+  });
+</script>
+</body>
+</html>

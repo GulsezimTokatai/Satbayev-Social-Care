@@ -1,0 +1,252 @@
+{% extends 'staff/base.html' %}
+
+{% block title %}Көмек түрлерін баптау - Satbayev Social Care{% endblock %}
+
+{% block content %}
+<style>
+    /* Сәтбаев Университетінің ресми шапкасымен 100% бірдей көк түс */
+    :root {
+        --satbayev-blue: #005d9e;
+        --satbayev-blue-hover: #004677;
+    }
+    .text-satbayev { 
+        color: var(--satbayev-blue) !important; 
+    }
+    .bg-satbayev { 
+        background-color: var(--satbayev-blue) !important; 
+        color: #ffffff !important; 
+    }
+    .btn-satbayev { 
+        background-color: var(--satbayev-blue) !important; 
+        border-color: var(--satbayev-blue) !important; 
+        color: #ffffff !important; 
+    }
+    .btn-satbayev:hover { 
+        background-color: var(--satbayev-blue-hover) !important; 
+        border-color: var(--satbayev-blue-hover) !important; 
+        color: #ffffff !important; 
+    }
+    .btn-outline-satbayev { 
+        color: var(--satbayev-blue) !important; 
+        border-color: var(--satbayev-blue) !important; 
+    }
+    .btn-outline-satbayev:hover { 
+        background-color: var(--satbayev-blue) !important; 
+        color: #ffffff !important; 
+    }
+    .table-satbayev-header { 
+        background-color: var(--satbayev-blue) !important; 
+        color: #ffffff !important; 
+    }
+</style>
+
+<div class="container-fluid py-3">
+    <!-- Беттің тақырыбы -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 border-bottom pb-3">
+        <div>
+            <h3 class="mb-1 text-dark fw-bold d-flex align-items-center gap-2">
+                <i class="bi bi-sliders text-satbayev"></i> Әлеуметтік көмек түрлерін баптау
+            </h3>
+            <span class="text-muted small">Студенттерге көрсетілетін қызметтерді, уақыт шектеулерін және қажетті құжаттарды басқару</span>
+        </div>
+        <button class="btn btn-satbayev shadow-sm rounded-2 d-flex align-items-center gap-2" id="btnCreateService" data-bs-toggle="modal" data-bs-target="#serviceModal">
+            <i class="bi bi-plus-circle-fill"></i> Жаңа көмек түрін қосу
+        </button>
+    </div>
+
+    <!-- Көмек түрлерінің кестесі -->
+    <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+        <div class="card-header bg-white border-bottom py-3">
+            <h6 class="mb-0 fw-bold text-dark d-flex align-items-center gap-2">
+                <i class="bi bi-list-stars text-satbayev"></i> Тіркелген көмек түрлерінің тізімі
+            </h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-satbayev-header" style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                        <tr>
+                            <th class="ps-4 py-3 text-white">Атауы мен сипаттамасы</th>
+                            <th class="py-3 text-white">Мөлшері / Белгісі</th>
+                            <th class="py-3 text-white">Қажетті құжаттар</th>
+                            <th class="py-3 text-white">Қабылдау мерзімі</th>
+                            <th class="py-3 text-white">Статусы</th>
+                            <th class="pe-4 py-3 text-end text-white">Әрекеттер</th>
+                        </tr>
+                    </thead>
+                    <tbody style="font-size: 0.9rem;">
+                        {% for item in services %}
+                        <tr>
+                            <td class="ps-4 py-3">
+                                <div class="fw-bold text-dark mb-0">{{ item.title }}</div>
+                                <div class="text-muted small" style="font-size: 0.8rem;">{{ item.description|truncatechars:70 }}</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border fw-normal px-2 py-1 rounded-2">
+                                    {{ item.amount_info|default:"Көрсетілмеген" }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="text-muted small" style="max-width: 200px; font-size: 0.8rem;">
+                                    {{ item.required_documents|default:"Құжат талап етілмейді" }}
+                                </div>
+                            </td>
+                            <td class="small text-muted">
+                                {% if item.start_date or item.end_date %}
+                                    <i class="bi bi-calendar-event me-1 text-satbayev"></i>
+                                    {{ item.start_date|date:"d.m.Y"|default:"Басынан" }} — {{ item.end_date|date:"d.m.Y"|default:"Шектеусіз" }}
+                                {% else %}
+                                    <span class="text-secondary opacity-75">Уақыт шектеуі жоқ</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.is_currently_open %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-2">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Ашық
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-2">
+                                        <i class="bi bi-x-circle-fill me-1"></i> Жабық
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="pe-4 text-end">
+                                <button class="btn btn-sm btn-outline-satbayev me-1 btn-edit-service rounded-2" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#serviceModal"
+                                        data-id="{{ item.id }}"
+                                        data-title="{{ item.title }}"
+                                        data-description="{{ item.description }}"
+                                        data-amount="{{ item.amount_info|default:'' }}"
+                                        data-docs="{{ item.required_documents|default:'' }}"
+                                        data-start="{{ item.start_date|date:'Y-m-d' }}"
+                                        data-end="{{ item.end_date|date:'Y-m-d' }}"
+                                        data-active="{{ item.is_active|yesno:'true,false' }}">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <a href="{% url 'staff_panel:delete_service' item.id %}" class="btn btn-sm btn-outline-danger rounded-2" onclick="return confirm('Өшіруді растайсыз ба?');">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <div class="py-3">
+                                    <i class="bi bi-inbox text-muted display-4 d-block mb-3 opacity-50"></i>
+                                    <h6 class="fw-bold text-dark">Көмек түрлері әлі қосылмаған</h6>
+                                    <p class="text-muted small mb-0">«Жаңа көмек түрін қосу» батырмасы арқылы бірінші қызметті енгізіңіз.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Қосу және өңдеу модальді терезесі -->
+<div class="modal fade" id="serviceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content rounded-3 border-0 shadow">
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="service_id" id="modalServiceId">
+                
+                <div class="modal-header bg-light border-bottom">
+                    <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="modalTitle">
+                        <i class="bi bi-sliders text-satbayev"></i> Көмек түрін баптау
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold small text-dark">Көмек түрінің атауы</label>
+                            <input type="text" name="title" id="modalInputTitle" class="form-control form-control-sm rounded-2" placeholder="Мысалы: Оқу ақысына жеңілдік (Скидка на обучение)" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small text-dark">Мөлшері / Белгісі</label>
+                            <input type="text" name="amount_info" id="modalInputAmount" class="form-control form-control-sm rounded-2" placeholder="Мысалы: 15,000 тг немесе 50% жеңілдік">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small text-dark">Сипаттамасы мен шарттары</label>
+                            <textarea name="description" id="modalInputDescription" class="form-control rounded-2" rows="3" placeholder="Көпбалалы отбасылардан шыққан студенттерге..." required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small text-dark">Қажетті құжаттар тізімі</label>
+                            <textarea name="required_documents" id="modalInputDocs" class="form-control rounded-2" rows="2" placeholder="1. Жеке куәлік көшірмесі&#10;2. Отбасы құрамы туралы анықтама..."></textarea>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold small text-dark">Қабылдаудың басталу күні</label>
+                            <input type="date" name="start_date" id="modalInputStart" class="form-control form-control-sm rounded-2">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold small text-dark">Қабылдаудың аяқталу күні</label>
+                            <input type="date" name="end_date" id="modalInputEnd" class="form-control form-control-sm rounded-2">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <div class="form-check form-switch mb-1">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="modalInputActive" checked>
+                                <label class="form-check-label small fw-semibold text-dark" for="modalInputActive">Белсенді</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer bg-light border-top">
+                    <button type="button" class="btn btn-light border btn-sm px-3 rounded-2" data-bs-dismiss="modal">Бас тарту</button>
+                    <button type="submit" class="btn btn-satbayev btn-sm px-4 rounded-2 fw-semibold">Сақтау</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Жаңа көмек түрін қосу батырмасы
+        const btnCreate = document.getElementById('btnCreateService');
+        if (btnCreate) {
+            btnCreate.addEventListener('click', function () {
+                document.getElementById('modalServiceId').value = '';
+                document.getElementById('modalTitle').innerHTML = '<i class="bi bi-plus-circle text-satbayev"></i> Жаңа көмек түрін қосу';
+                document.getElementById('modalInputTitle').value = '';
+                document.getElementById('modalInputDescription').value = '';
+                document.getElementById('modalInputAmount').value = '';
+                document.getElementById('modalInputDocs').value = '';
+                document.getElementById('modalInputStart').value = '';
+                document.getElementById('modalInputEnd').value = '';
+                document.getElementById('modalInputActive').checked = true;
+            });
+        }
+
+        // Өңдеу батырмаларын басу оқиғасы
+        document.querySelectorAll('.btn-edit-service').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const id = this.getAttribute('data-id');
+                const title = this.getAttribute('data-title');
+                const description = this.getAttribute('data-description');
+                const amount = this.getAttribute('data-amount');
+                const docs = this.getAttribute('data-docs');
+                const start = this.getAttribute('data-start');
+                const end = this.getAttribute('data-end');
+                const active = this.getAttribute('data-active') === 'true';
+
+                document.getElementById('modalServiceId').value = id;
+                document.getElementById('modalTitle').innerHTML = '<i class="bi bi-pencil-square text-satbayev"></i> Көмек түрін өңдеу';
+                document.getElementById('modalInputTitle').value = title;
+                document.getElementById('modalInputDescription').value = description;
+                document.getElementById('modalInputAmount').value = amount;
+                document.getElementById('modalInputDocs').value = docs;
+                document.getElementById('modalInputStart').value = start;
+                document.getElementById('modalInputEnd').value = end;
+                document.getElementById('modalInputActive').checked = active;
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'students/base.html' %}
+{% block crumb %}Өтінім №{{ app.pk }}{% endblock %}
+{% block content %}
+<h1>Өтінім №{{ app.pk }}</h1>
+<div class="card">
+  <table>
+    {% for label, value in rows %}
+    <tr><td><b>{{ label }}</b></td><td>{{ value|default:"—" }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% if files %}
+<div class="card">
+  <h2>Құжаттар</h2>
+  {% for label, name in files %}
+    <p><a href="{% url 'students:application_file' app.pk name %}" target="_blank">📄 {{ label }}</a></p>
+  {% endfor %}
+</div>
+{% endif %}
+<a class="btn" href="{% url 'students:my_applications' %}">← Артқа</a>
+{% endblock %}

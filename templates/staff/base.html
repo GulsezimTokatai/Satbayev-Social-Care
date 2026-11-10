@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Satbayev Social Care{% endblock %}</title>
+
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --satbayev-blue: #005d9e;
+            --satbayev-bg: #f4f6f9;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--satbayev-bg);
+            color: #2c3e50;
+            overflow-x: hidden;
+        }
+
+        /* Сайдбар стилі */
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+        }
+
+        #sidebar.collapsed {
+            left: calc(-1 * var(--sidebar-width));
+        }
+
+        #sidebar .logo-area {
+            height: 70px;
+            padding: 0 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        #sidebar .logo-text {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #1a2530;
+            letter-spacing: -0.3px;
+        }
+
+        #sidebar .nav-link {
+            color: #5a6a7e;
+            padding: 12px 24px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        #sidebar .nav-link i {
+            font-size: 1.15rem;
+            color: #8c9ba5;
+            transition: color 0.2s ease;
+        }
+
+        #sidebar .nav-link:hover {
+            color: var(--satbayev-blue);
+            background-color: #f8fafc;
+        }
+
+        #sidebar .nav-link:hover i {
+            color: var(--satbayev-blue);
+        }
+
+        #sidebar .nav-link.active {
+            background-color: #eef6ff;
+            color: var(--satbayev-blue);
+            font-weight: 600;
+            border-left-color: var(--satbayev-blue);
+        }
+
+        #sidebar .nav-link.active i {
+            color: var(--satbayev-blue);
+        }
+
+        /* Контент аймағы */
+        #content {
+            margin-left: var(--sidebar-width);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+        }
+
+        #content.expanded {
+            margin-left: 0;
+        }
+
+        /* Сәтбаев университеті стиліндегі көк шапка */
+        .navbar-top {
+            height: 75px;
+            background: var(--satbayev-blue);
+            color: #ffffff;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Версия для слабовидящих батырмасы */
+        .btn-accessibility {
+            color: #ffffff;
+            border: 1.5px solid #ffffff;
+            border-radius: 20px;
+            padding: 6px 18px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-accessibility:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+        }
+
+        /* Иконкасы бар Шығу (Выход) батырмасы */
+        .btn-logout-icon {
+            color: #ffffff;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.78rem;
+            line-height: 1.1;
+            gap: 3px;
+            opacity: 0.9;
+            transition: opacity 0.2s;
+        }
+
+        .btn-logout-icon:hover {
+            opacity: 1;
+            color: #ffffff;
+        }
+
+        .btn-logout-icon i {
+            font-size: 1.35rem;
+        }
+
+        /* Тіл ауыстыру блогы */
+        .lang-switcher {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.75rem;
+            gap: 2px;
+        }
+
+        .lang-btn {
+            color: #ffffff;
+            text-decoration: none;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+            opacity: 0.8;
+        }
+
+        .lang-btn.active {
+            background-color: #ffffff;
+            color: var(--satbayev-blue);
+            font-weight: 700;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Сайдбар (Сол жақ мәзір) -->
+    <nav id="sidebar">
+        <div class="logo-area">
+            <div class="bg-primary text-white rounded-3 p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                <i class="bi bi-shield-check fs-5"></i>
+            </div>
+            <span class="logo-text">Студенттік көмек</span>
+        </div>
+        <ul class="nav flex-column mt-3">
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'staff_panel:dashboard' %}">
+                    <i class="bi bi-grid-1x2-fill"></i> Басқару тақтасы
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'applications_list' %}active{% endif %}" href="{% url 'staff_panel:applications_list' %}">
+                    <i class="bi bi-file-earmark-text-fill"></i> Өтінімдер тізімі
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'student_registry' %}active{% endif %}" href="{% url 'staff_panel:student_registry' %}">
+                    <i class="bi bi-database-fill"></i> Студенттер базасы
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'statistics' %}active{% endif %}" href="{% url 'staff_panel:statistics' %}">
+                    <i class="bi bi-bar-chart-fill"></i> Статистика
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" href="{% url 'staff_panel:notifications' %}">
+                    <i class="bi bi-bell-fill"></i> Хабарландырулар
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'services_settings' %}active{% endif %}" href="{% url 'staff_panel:services_settings' %}">
+                    <i class="bi bi-sliders"></i> Баптау
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Негізгі контент аймағы -->
+    <div id="content">
+        <!-- Жоғарғы Сәтбаев стиліндегі көк шапка -->
+        <header class="navbar-top">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-light btn-sm border-0" id="sidebarToggle">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+
+                <!-- Версия для слабовидящих батырмасы -->
+                <a href="#" class="btn-accessibility d-none d-md-flex">
+                    <i class="bi bi-eye"></i> Версия для слабовидящих
+                </a>
+            </div>
+
+            <div class="d-flex align-items-center gap-4">
+                <!-- Шығу (Иконкасы бар батырма) -->
+                <a href="#" class="btn-logout-icon">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Выход</span>
+                </a>
+
+                <!-- Тіл таңдау (Қаз / Рус / Eng) -->
+                <div class="lang-switcher ps-2 border-start border-white border-opacity-25">
+                    <a href="?lang=kk" class="lang-btn">Қаз</a>
+                    <a href="?lang=ru" class="lang-btn active">Рус</a>
+                    <a href="?lang=en" class="lang-btn">Eng</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Беттердің мазмұны -->
+        <main class="p-4">
+            {% block content %}
+            {% endblock %}
+        </main>
+    </div>
+
+    <!-- Bootstrap JS және Сайдбар скрипті -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        const content = document.getElementById('content');
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            content.classList.toggle('expanded');
+        });
+        
+    </script>
+</body>
+</html>

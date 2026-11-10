@@ -1,0 +1,10 @@
+{% extends 'students/base.html' %}
+{% block crumb %}Профиль{% endblock %}
+{% block content %}
+<h1>Менің профилім</h1>
+<div class="card">
+  <p><b>Логин:</b> {{ u.username }}</p>
+  <p><b>Аты-жөні:</b> {{ u.get_full_name|default:"—" }}</p>
+  <p><b>Email:</b> {{ u.email|default:"—" }}</p>
+</div>
+{% endblock %}

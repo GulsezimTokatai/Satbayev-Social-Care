@@ -1,0 +1,20 @@
+{% extends 'students/base.html' %}
+
+{% block body %}
+<div style="background:#fff; padding:25px; border-radius:8px; border:1px solid #e2e8f0;">
+  <h2 style="color:#0b4ea2; margin-bottom:15px;">💳 ONAY Студенттік көлік картасын алу</h2>
+  <p style="font-size:13px; color:#475569; margin-bottom:15px;">Тек бакалавриат студенттері үшін. Төлем сомасы: <b>800 ₸</b>[cite: 6].</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div style="margin-bottom:12px;">
+      <label style="font-weight:bold;">Фото 3x4 (анық сурет):</label>
+      <input type="file" name="photo" accept="image/*" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="font-weight:bold;">Жеке куәлік (1 және 2 беті):</label>
+      <input type="file" name="id_card" accept=".pdf,image/*" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+    </div>
+    <button type="submit" style="background:#0b4ea2; color:#fff; padding:10px 20px; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">Өтінім жіберу</button>
+  </form>
+</div>
+{% endblock %}

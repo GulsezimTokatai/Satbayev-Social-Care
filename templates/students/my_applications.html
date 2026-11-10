@@ -1,0 +1,8 @@
+{% extends 'students/base.html' %}
+{% block crumb %}Менің өтінімдерім{% endblock %}
+{% block content %}
+<h1>Менің өтінімдерім</h1>
+<div class="card">
+  {% include 'students/_table.html' %}
+</div>
+{% endblock %}
