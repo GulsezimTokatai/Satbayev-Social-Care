@@ -1,0 +1,106 @@
+{% extends 'students/base.html' %}
+{% load static %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Satbayev University туралы</h1>
+    <p class="page-sub">Қ.И. Сәтбаев атындағы Қазақ ұлттық техникалық зерттеу университеті</p>
+  </div>
+  <a href="https://satbayev.university" target="_blank" class="btn out">
+    <i data-lucide="external-link" style="width:15px"></i> Ресми сайт
+  </a>
+</div>
+
+<!-- 1. Басты ақпараттық баннер -->
+<div class="hero" style="min-height:190px; margin-bottom:20px;">
+  <h1 style="font-size:24px;">Қазақстанның тұңғыш техникалық университеті</h1>
+  <p style="max-width:620px; margin-bottom:16px;">
+    1934 жылы негізі қаланған Satbayev University — еліміздегі инженерлік білім мен ғылымның көшбасшысы. Social Care порталы студенттердің оқудан тыс әлеуметтік мәселелерін жылдам әрі ашық шешуге арналған.
+  </p>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <a class="btn" href="{% url 'students:apply' %}">Өтінім беру →</a>
+    <a class="btn" href="{% url 'students:assistant' %}" style="background:rgba(255,255,255,0.18); color:#fff; border:1px solid rgba(255,255,255,0.3);">AI кеңесшіден сұрау</a>
+  </div>
+</div>
+
+<!-- 2. Негізгі фактілер (4 карточка) -->
+<div class="cards4" style="margin-bottom:22px;">
+  <div class="tile" style="cursor:default;">
+    <div class="ic"><i data-lucide="landmark"></i></div>
+    <b>1934 жыл</b>
+    <span>Университет негізі қаланған</span>
+  </div>
+  <div class="tile" style="cursor:default;">
+    <div class="ic"><i data-lucide="layers"></i></div>
+    <b>10+ Институт</b>
+    <span>IT, Тау-кен, Сәулет, Энергетика және т.б.</span>
+  </div>
+  <div class="tile" style="cursor:default;">
+    <div class="ic"><i data-lucide="shield-check"></i></div>
+    <b>100% Онлайн</b>
+    <span>Қағазбастылықсыз цифрлық қызмет</span>
+  </div>
+  <div class="tile" style="cursor:default;">
+    <div class="ic"><i data-lucide="clock"></i></div>
+    <b>24/7 Қолдау</b>
+    <span>AI көмекші және онлайн өтінімдер</span>
+  </div>
+</div>
+
+<!-- 3. Кампус бөлімдері мен байланыс -->
+<div class="split-grid">
+  <div>
+    <div class="sec-head" style="margin-top:0;">
+      <h2>Негізгі студенттік бөлімдер</h2>
+    </div>
+    <div class="grid-3">
+      <div class="info-card">
+        <div class="ic"><i data-lucide="file-badge"></i></div>
+        <b>Тіркеу кеңсесі (Registrar)</b>
+        <span>Оқу орнынан анықтама, транскрипт және академиялық сұрақтар бойынша қызмет көрсетеді.</span>
+      </div>
+      <div class="info-card">
+        <div class="ic"><i data-lucide="building"></i></div>
+        <b>Жатақханалар дирекциясы</b>
+        <span>Студенттер үйіне орналастыру, кезекті бақылау және тұрмыстық жағдайларды реттеу.</span>
+      </div>
+      <div class="info-card">
+        <div class="ic"><i data-lucide="heart-handshake"></i></div>
+        <b>Әлеуметтік қолдау бөлімі</b>
+        <span>Шәкіртақы, материалдық көмек, жеңілдіктер және психологиялық қолдау қызметі.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Оң жақ: Мекенжай және жұмыс уақыты -->
+  <div class="card" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
+    <div>
+      <h3 style="color:var(--navy); font-size:16px; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+        <i data-lucide="map-pin" style="width:18px; color:var(--blue)"></i>
+        Кампус және байланыс
+      </h3>
+
+      <ul class="checks" style="font-size:13.5px;">
+        <li style="align-items:flex-start;">
+          <i data-lucide="navigation" style="width:16px; color:var(--blue); margin-top:3px; min-width:16px;"></i>
+          <span><b>Мекенжайы:</b><br><small style="color:var(--muted)">Алматы қ., Сәтбаев көшесі, 22а (Бас оқу ғимараты)</small></span>
+        </li>
+        <li style="align-items:flex-start;">
+          <i data-lucide="calendar-clock" style="width:16px; color:var(--blue); margin-top:3px; min-width:16px;"></i>
+          <span><b>Қабылдау уақыты:</b><br><small style="color:var(--muted)">Дүйсенбі – Жұма: 09:00 – 18:00<br>Үзіліс: 13:00 – 14:00</small></span>
+        </li>
+        <li style="align-items:flex-start;">
+          <i data-lucide="globe" style="width:16px; color:var(--blue); margin-top:3px; min-width:16px;"></i>
+          <span><b>Бірыңғай портал:</b><br><small style="color:var(--muted)">sso.satbayev.university</small></span>
+        </li>
+      </ul>
+    </div>
+
+    <div style="padding-top:12px; border-top:1px solid var(--border); margin-top:12px;">
+      <a href="{% url 'students:social' %}" style="font-size:13px; font-weight:600; display:inline-flex; align-items:center; gap:5px;">
+        Әлеуметтік қолдау түрлерін көру <i data-lucide="arrow-right" style="width:14px"></i>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

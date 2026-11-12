@@ -1,0 +1,29 @@
+{% extends 'students/base.html' %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Психологиялық көмек</h1>
+    <p class="page-sub">Сіздің психологиялық саулығыңыз — біздің басты назарымызда</p>
+  </div>
+</div>
+
+<div class="split-grid">
+  <div class="card">
+    <h3 style="color:var(--navy);margin-bottom:14px">Қолдау бағыттары</h3>
+    <ul class="checks">
+      <li><i data-lucide="check-circle-2" style="color:var(--blue);width:18px"></i> Кәсіби психологпен жеке кеңес</li>
+      <li><i data-lucide="check-circle-2" style="color:var(--blue);width:18px"></i> Онлайн және офлайн форматта қолдау</li>
+      <li><i data-lucide="check-circle-2" style="color:var(--blue);width:18px"></i> Толық құпиялылық сақталады</li>
+      <li><i data-lucide="check-circle-2" style="color:var(--blue);width:18px"></i> Жүйке және оқу мәселелері бойынша көмек</li>
+    </ul>
+    <a href="{% url 'students:apply' %}" class="btn" style="margin-top:16px">Кеңеске жазылу →</a>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--navy);margin-bottom:10px">Жедел көмек</h3>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.6">
+      Қабылдау уақыты мен байланыс нөмірлерін университеттің Social Care қызметінен нақтылаңыз.
+    </p>
+  </div>
+</div>
+{% endblock %}

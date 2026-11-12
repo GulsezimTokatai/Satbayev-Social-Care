@@ -5,380 +5,542 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Satbayev Social Care{% endblock %}</title>
-  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     :root {
-      --top-blue: #0b4ea2;
-      --border-color: #e2e8f0;
-      --text-color: #1e293b;
-      --bg-main: #f4f6f9;
-      --card-bg: #ffffff;
-      --font-scale: 1;
+      --navy: #0b2a6b; --navy2: #14398c; --blue: #1d5bd6; --soft: #eaf0fd;
+      --bg: #f1f5fb; --text: #1e293b; --muted: #64748b; --border: #e2e8f0;
+      --ok: #dcfce7; --okt: #15803d; --wait: #fef3c7; --waitt: #b45309; --bad: #fee2e2; --badt: #b91c1c;
+      --r: 16px; --sh: 0 4px 20px rgba(15, 23, 42, 0.05);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    
-    body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: var(--bg-main);
-      color: var(--text-color);
-      min-height: 100vh;
-      font-size: calc(14px * var(--font-scale));
-      transition: font-size 0.2s;
+    body { font-family: 'Inter', 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); transition: 0.2s; }
+    a { color: var(--blue); text-decoration: none; }
+
+    /* Нашар көретіндерге арналған режим */
+    body.acc-mode { background: #000 !important; color: #ffea00 !important; font-size: 118%; }
+    body.acc-mode .card, body.acc-mode .tile, body.acc-mode .row, body.acc-mode .info-card, body.acc-mode .chatbox, body.acc-mode .top-bar {
+      background: #111 !important; color: #ffea00 !important; border: 1px solid #ffea00 !important; box-shadow: none !important;
+    }
+    body.acc-mode h1, body.acc-mode h2, body.acc-mode h3, body.acc-mode b, body.acc-mode span, body.acc-mode p, body.acc-mode small, body.acc-mode a {
+      color: #ffea00 !important;
     }
 
-    /* =========================================================
-       СӘТБАЕВ РЕСМИ САЙТЫНДАҒЫДАЙ 4 ТҮРЛІ ТҮС РЕЖИМІ (ЦВЕТА САЙТА)
-       ========================================================= */
-    /* 1. Ақ-Қара (Ч/Б Светлая) */
-    body.theme-wb {
-      --bg-main: #ffffff !important;
-      --card-bg: #ffffff !important;
-      --text-color: #000000 !important;
-      --top-blue: #000000 !important;
-      filter: grayscale(100%);
+    /* Негізгі тор және мәзірдің ашылып-жабылу анимациясы */
+    .app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns 0.25s ease; }
+    .app.collapsed { grid-template-columns: 0px minmax(0, 1fr); }
+    .app.guest { grid-template-columns: 1fr; }
+
+    /* Сол жақ қою көк мәзір */
+    .side {
+      background: var(--navy); color: #fff; padding: 20px 14px;
+      display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+      overflow: hidden; white-space: nowrap; transition: padding 0.25s ease, opacity 0.2s ease;
     }
+    .app.collapsed .side { padding-left: 0; padding-right: 0; opacity: 0; pointer-events: none; }
 
-    /* 2. Көк-Ақ (Голубая тема - 2-суреттегідей) */
-    body.theme-blue {
-      --bg-main: #87ceeb !important;
-      --card-bg: #b0e0e6 !important;
-      --text-color: #00008b !important;
-      --top-blue: #4682b4 !important;
+    .brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px 20px; border-bottom: 1px solid rgba(255,255,255,.12); margin-bottom: 16px; }
+    .brand-logo { width: 38px; height: 38px; min-width: 38px; border-radius: 10px; background: #fff; color: var(--navy); font-weight: 800; display: grid; place-items: center; font-size: 16px; }
+    .brand-txt b { display: block; font-size: 14px; letter-spacing: 0.5px; }
+    .brand-txt small { font-size: 10px; opacity: 0.75; letter-spacing: 1.5px; }
+
+    .nav a { display: flex; align-items: center; gap: 11px; color: #cbd5e1; padding: 11px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 500; margin-bottom: 4px; transition: 0.15s; }
+    .nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav a.on { background: var(--blue); color: #fff; font-weight: 600; box-shadow: 0 4px 12px rgba(29, 91, 214, 0.35); }
+    .nav svg { width: 18px; height: 18px; min-width: 18px; }
+
+    .side .out { margin-top: auto; }
+    .side .out button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,.25); color: #fff; padding: 10px; border-radius: 12px; cursor: pointer; font-size: 13.5px; transition: 0.15s; }
+    .side .out button:hover { background: rgba(255,255,255,.15); }
+
+    /* Оң жақ негізгі бөлік + Жоғарғы панель */
+    .main { padding: 0 28px 36px; min-width: 0; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; margin-bottom: 8px; gap: 12px; }
+    .top-left { display: flex; align-items: center; gap: 14px; }
+
+    .menu-toggle {
+      width: 40px; height: 40px; border-radius: 11px; background: #fff;
+      border: 1px solid var(--border); color: var(--navy);
+      display: grid; place-items: center; cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); transition: 0.15s;
     }
+    .menu-toggle:hover { background: var(--soft); border-color: var(--blue); color: var(--blue); }
 
-    /* 3. Қоңыр-Сары/Жасыл (Темно-коричневая - 3 және 4-суреттегідей) */
-    body.theme-dark-brown {
-      --bg-main: #2b1d0c !important;
-      --card-bg: #3d2b15 !important;
-      --text-color: #a3e635 !important;
-      --top-blue: #1c1308 !important;
+    .top-bar .ttl { font-weight: 700; color: var(--navy); font-size: 16px; }
+    .top-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .pill-btn { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--border); color: var(--text); padding: 7px 13px; border-radius: 20px; font-size: 12.5px; font-weight: 500; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.02); transition: 0.15s; }
+    .pill-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .pill-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .lang-box { display: inline-flex; background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 3px; }
+    .lang-box button { border: none; background: transparent; padding: 4px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .lang-box button.on { background: var(--soft); color: var(--blue); }
+
+    .user-pill { display: inline-flex; align-items: center; gap: 9px; background: #fff; border: 1px solid var(--border); padding: 4px 14px 4px 5px; border-radius: 24px; font-size: 13px; font-weight: 600; color: var(--navy); }
+    .ava { width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+    .ava.big { width: 72px; height: 72px; font-size: 30px; margin: 0 auto 12px; }
+
+    /* Тақырыптар мен Карточкалар */
+    .page-head { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 18px; }
+    .page-title { color: var(--navy); font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .page-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin: 22px 0 12px; }
+    .sec-head h2 { font-size: 16px; color: var(--navy); font-weight: 700; }
+    .card { background: #fff; border-radius: var(--r); padding: 22px; box-shadow: var(--sh); border: 1px solid rgba(226, 232, 240, 0.7); margin-bottom: 16px; }
+
+    /* Басты бет макеті */
+    .dash-top { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 18px; }
+    .hero { border-radius: var(--r); min-height: 235px; padding: 34px; color: #fff; display: flex; flex-direction: column; justify-content: center; box-shadow: var(--sh);
+      background: linear-gradient(95deg, rgba(11,42,107,.94) 40%, rgba(29,91,214,.45)), url("{% static 'students/campus.jpg' %}") center/cover, var(--navy2); }
+    .hero h1 { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+    .hero p { opacity: .92; margin-bottom: 20px; font-size: 14.5px; }
+    .hero .btn { align-self: flex-start; background: #fff; color: var(--navy); font-weight: 600; }
+
+    .cards4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .tile { background: #fff; border-radius: var(--r); padding: 20px 14px; box-shadow: var(--sh); border: 1px solid rgba(226, 232, 240, 0.7); text-align: center; color: var(--text); transition: .15s; display: flex; flex-direction: column; align-items: center; }
+    .tile:hover { transform: translateY(-3px); border-color: var(--blue); }
+    .tile .ic { width: 46px; height: 46px; border-radius: 14px; background: var(--soft); color: var(--blue); display: grid; place-items: center; margin-bottom: 12px; }
+    .tile b { color: var(--navy); font-size: 13.5px; margin-bottom: 4px; }
+    .tile span { font-size: 11.5px; color: var(--muted); }
+
+    .news-item { padding: 12px; border-radius: 12px; background: var(--bg); margin-bottom: 10px; }
+    .news-item b { display: block; font-size: 13px; color: var(--navy); margin-bottom: 4px; }
+    .news-item small { font-size: 11.5px; color: var(--muted); }
+
+    /* Өтінімдер тізімі */
+    .row { display: flex; align-items: center; gap: 16px; background: #fff; border-radius: var(--r); padding: 16px 20px; box-shadow: var(--sh); border: 1px solid rgba(226, 232, 240, 0.7); margin-bottom: 12px; color: var(--text); transition: .15s; }
+    .row:hover { border-color: var(--blue); transform: translateX(2px); }
+    .row .ic { width: 46px; height: 46px; border-radius: 14px; background: var(--soft); color: var(--blue); display: grid; place-items: center; }
+    .row .info { flex: 1; }
+    .row .info b { color: var(--navy); font-size: 14.5px; display: block; margin-bottom: 2px; }
+    .row .info small { color: var(--muted); font-size: 12.5px; }
+    .st { padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; background: #f1f5f9; color: #475569; }
+    .st-pending, .st-new, .st-submitted, .st-review, .st-in_review { background: var(--wait); color: var(--waitt); }
+    .st-approved, .st-accepted { background: var(--ok); color: var(--okt); }
+    .st-rejected, .st-declined { background: var(--bad); color: var(--badt); }
+
+    /* Әлеуметтік / Психологиялық / Профиль беттері */
+    .split-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .info-card { background: #fff; border-radius: var(--r); padding: 20px; box-shadow: var(--sh); border: 1px solid rgba(226, 232, 240, 0.7); }
+    .info-card .ic { width: 42px; height: 42px; border-radius: 12px; background: var(--soft); color: var(--blue); display: grid; place-items: center; margin-bottom: 12px; }
+    .info-card b { color: var(--navy); display: block; font-size: 14px; margin-bottom: 5px; }
+    .info-card span { font-size: 12.5px; color: var(--muted); line-height: 1.4; display: block; }
+    .checks { list-style: none; }
+    .checks li { padding: 9px 0; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+
+    /* Батырмалар мен Форма */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--blue); color: #fff; padding: 10px 20px; border: none; border-radius: 12px; cursor: pointer; font-size: 13.5px; font-weight: 600; transition: .15s; }
+    .btn:hover { background: var(--navy2); }
+    .btn.out { background: #fff; color: var(--blue); border: 1px solid var(--blue); }
+    form p { margin-bottom: 14px; }
+    form label { display: block; font-weight: 600; margin-bottom: 5px; color: var(--navy); font-size: 13.5px; }
+    form input, form select, form textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #f8fafc; }
+    table { width: 100%; border-collapse: collapse; }
+    td { padding: 12px 6px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+
+    /* AI чат */
+    .chatbox { background: #fff; border-radius: var(--r); box-shadow: var(--sh); border: 1px solid var(--border); display: flex; flex-direction: column; height: 460px; }
+    .chatlog { flex: 1; overflow: auto; padding: 18px; }
+    .msg { margin: 10px 0; display: flex; }
+    .msg.me { justify-content: flex-end; }
+    .msg span { padding: 10px 15px; border-radius: 16px; background: var(--soft); color: var(--text); max-width: 78%; font-size: 14px; line-height: 1.45; }
+    .msg.me span { background: var(--blue); color: #fff; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 18px 12px; }
+    .chips button { background: #f8fafc; border: 1px solid var(--border); border-radius: 20px; padding: 6px 13px; font-size: 12px; color: var(--navy); cursor: pointer; }
+    .chips button:hover { border-color: var(--blue); }
+    .chatin { display: flex; gap: 10px; padding: 14px 18px; border-top: 1px solid var(--border); }
+    .chatin input { flex: 1; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+
+    @media (max-width: 960px) {
+      .app { grid-template-columns: 1fr; }
+      .side { position: fixed; left: 0; top: 0; z-index: 100; width: 240px; transform: translateX(0); transition: transform 0.25s ease; }
+      .app.collapsed .side { transform: translateX(-100%); opacity: 1; padding: 20px 14px; }
+      .dash-top, .split-grid { grid-template-columns: 1fr; }
+      .cards4 { grid-template-columns: repeat(2, 1fr); }
     }
-    body.theme-dark-brown .topbar,
-    body.theme-dark-brown .article-content,
-    body.theme-dark-brown .custom-side-menu,
-    body.theme-dark-brown .stat-card,
-    body.theme-dark-brown .news-box {
-      background: #3d2b15 !important;
-      color: #a3e635 !important;
-      border-color: #5c4018 !important;
-    }
-    body.theme-dark-brown a, body.theme-dark-brown h1, body.theme-dark-brown h2, body.theme-dark-brown h3 {
-      color: #a3e635 !important;
-    }
-
-    /* Суреттерді өшіру режимі */
-    body.hide-images img, body.hide-images .stat-icon { display: none !important; }
-    body.grayscale-images img { filter: grayscale(100%); }
-
-    /* =========================================================
-       1. ЖОҒАРҒЫ КӨК TOPBAR (ЕКІНШІ СҮРЕТТЕДЕГІДЕЙ)
-       ========================================================= */
-    .topbar {
-      height: 60px;
-      background: var(--top-blue);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 30px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-    }
-
-    .topbar-left { display: flex; align-items: center; gap: 15px; }
-    .home-btn {
-      background: #ffffff;
-      color: var(--top-blue);
-      width: 40px;
-      height: 40px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      font-size: 20px;
-      font-weight: bold;
-    }
-
-    .topbar-right { display: flex; align-items: center; gap: 20px; font-size: 13px; }
-
-    .btn-accessibility {
-      background: rgba(255,255,255,0.1);
-      border: 1px solid #ffffff;
-      color: #ffffff;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn-accessibility:hover { background: rgba(255,255,255,0.25); }
-
-    .user-info { text-align: right; line-height: 1.2; }
-    .user-info .name { font-weight: 700; font-size: 13.5px; display: block; }
-    .user-info .role { font-size: 11px; opacity: 0.85; }
-
-    .user-avatar {
-      width: 38px;
-      height: 38px;
-      background: #ffffff;
-      color: var(--top-blue);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-    }
-
-    .btn-logout { background: none; border: none; color: #ffffff; cursor: pointer; font-size: 13px; font-weight: 600; }
-
-    .lang-column {
-      background: #ffffff;
-      color: var(--top-blue);
-      border-radius: 6px;
-      padding: 3px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1.3;
-    }
-    .lang-btn { cursor: pointer; padding: 1px 6px; border-radius: 4px; color: var(--top-blue); width: 100%; text-align: center; }
-    .lang-btn.active { background: var(--top-blue); color: #ffffff; }
-
-    /* =========================================================
-       2. СӘТБАЕВ САЙТЫНДАҒЫДАЙ «ВЕРСИЯ ДЛЯ СЛАБОВИДЯЩИХ» ПАНЕЛІ
-       ========================================================= */
-    #acc-panel {
-      display: none;
-      background: #f8fafc;
-      border-bottom: 2px solid #cbd5e1;
-      padding: 10px 30px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-      font-size: 12px;
-      color: #333;
-    }
-    #acc-panel.active {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 25px;
-      flex-wrap: wrap;
-    }
-
-    .acc-block { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .acc-block-title { font-size: 11px; font-weight: bold; color: #64748b; text-transform: uppercase; }
-    .acc-btn-group { display: flex; gap: 3px; }
-
-    .acc-btn-square {
-      width: 28px;
-      height: 24px;
-      border: 1px solid #94a3b8;
-      background: #fff;
-      font-weight: bold;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      border-radius: 3px;
-    }
-    .acc-btn-square:hover { background: #cbd5e1; }
-
-    /* Түс квадраттары (Сәтбаев скриншотындай) */
-    .btn-color-w { background: #ffffff; color: #000; }
-    .btn-color-b { background: #000000; color: #fff; }
-    .btn-color-blue { background: #87ceeb; color: #00008b; }
-    .btn-color-brown { background: #2b1d0c; color: #a3e635; }
-
-    .btn-reset-normal {
-      background: #e2e8f0;
-      border: 1px solid #cbd5e1;
-      padding: 4px 10px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .main-container { max-width: 1150px; margin: 25px auto; padding: 0 20px; }
   </style>
 </head>
 <body>
+{% with n=request.resolver_match.url_name %}
+<div id="appWrap" class="app collapsed {% if not user.is_authenticated %}guest{% endif %}">
 
-<!-- СӘТБАЕВ РЕСМИ САЙТЫНДАҒЫ ДӘЛ СОЛ СЛАБОВИДЯЩИХ ПАНЕЛІ (1-СҮРЕТТЕДЕГІДЕЙ) -->
-<div id="acc-panel">
-  <!-- Размер шрифта -->
-  <div class="acc-block">
-    <span class="acc-block-title" data-kk="Размер шрифта" data-ru="Размер шрифта" data-en="Font size">Размер шрифта</span>
-    <div class="acc-btn-group">
-      <button class="acc-btn-square" onclick="changeFontSize(-0.15)">A-</button>
-      <button class="acc-btn-square" onclick="changeFontSize(0.15)">A+</button>
+  {% if user.is_authenticated %}
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-logo">S</div>
+      <div class="brand-txt"><b>SATBAYEV</b><small>UNIVERSITY</small></div>
     </div>
-  </div>
+    <nav class="nav">
+      <a href="{% url 'students:dashboard' %}" class="{% if n == 'dashboard' %}on{% endif %}"><i data-lucide="home"></i> Басты бет</a>
+      <a href="{% url 'students:my_applications' %}" class="{% if n == 'my_applications' or n == 'application_detail' or n == 'apply' %}on{% endif %}"><i data-lucide="file-text"></i> Өтініштер</a>
+      <a href="{% url 'students:social' %}" class="{% if n == 'social' %}on{% endif %}"><i data-lucide="heart-handshake"></i> Әлеуметтік көмек</a>
+      <a href="{% url 'students:psych' %}" class="{% if n == 'psych' %}on{% endif %}"><i data-lucide="heart"></i> Психологиялық көмек</a>
+      <a href="{% url 'students:assistant' %}" class="{% if n == 'assistant' %}on{% endif %}"><i data-lucide="bot"></i> AI көмекші</a>
+      <a href="{% url 'students:about' %}" class="{% if n == 'about' %}on{% endif %}"><i data-lucide="building-2"></i> Университет туралы</a>
+      <a href="{% url 'students:profile' %}" class="{% if n == 'profile' %}on{% endif %}"><i data-lucide="user"></i> Профиль</a>
+    </nav>
+    <form class="out" method="post" action="{% url 'students:logout' %}">
+      {% csrf_token %}<button type="submit"><i data-lucide="log-out" style="width:16px"></i> Шығу</button>
+    </form>
+  </aside>
+  {% endif %}
 
-  <!-- Цвета сайта (4 түрлі Ц батырмасы) -->
-  <div class="acc-block">
-    <span class="acc-block-title" data-kk="Цвета сайта" data-ru="Цвета сайта" data-en="Site colors">Цвета сайта</span>
-    <div class="acc-btn-group">
-      <button class="acc-btn-square btn-color-w" title="Белый/Черный" onclick="setSiteTheme('normal')">Ц</button>
-      <button class="acc-btn-square btn-color-b" title="Черный/Белый" onclick="setSiteTheme('theme-wb')">Ц</button>
-      <button class="acc-btn-square btn-color-blue" title="Голубой" onclick="setSiteTheme('theme-blue')">Ц</button>
-      <button class="acc-btn-square btn-color-brown" title="Темно-коричневый" onclick="setSiteTheme('theme-dark-brown')">Ц</button>
+  <div class="main">
+    <div class="top-bar">
+      <div class="top-left">
+        {% if user.is_authenticated %}
+        <button type="button" class="menu-toggle" onclick="toggleMenu()" title="Мәзірді ашу/жабу">
+          <i data-lucide="menu" style="width:20px;height:20px"></i>
+        </button>
+        {% endif %}
+        <span class="ttl">Satbayev Social Care</span>
+      </div>
+      
+      <div class="top-controls">
+        <button type="button" class="pill-btn" id="accBtn" onclick="toggleAcc()">
+          <i data-lucide="eye" style="width:15px;height:15px"></i>
+          <span>Нашар көретіндерге</span>
+        </button>
+
+        <div class="lang-box">
+          <button type="button" class="on" onclick="setLang(this)">Қаз</button>
+          <button type="button" onclick="setLang(this)">Рус</button>
+          <button type="button" onclick="setLang(this)">Eng</button>
+        </div>
+
+        {% if user.is_authenticated %}
+        <a href="{% url 'students:profile' %}" class="user-pill">
+          <span class="ava">{{ user.username|first|upper }}</span>
+          <span>{{ user.get_full_name|default:user.username }}</span>
+        </a>
+        {% else %}
+        <a href="{% url 'students:login' %}" class="pill-btn">Кіру</a>
+        {% endif %}
+      </div>
     </div>
-  </div>
 
-  <!-- Изображения -->
-  <div class="acc-block">
-    <span class="acc-block-title" data-kk="Изображения" data-ru="Изображения" data-en="Images">Изображения</span>
-    <div class="acc-btn-group">
-      <button class="acc-btn-square" title="Черно-белые" onclick="setImageMode('grayscale')">📷</button>
-      <button class="acc-btn-square" title="Без изображений" onclick="setImageMode('hide')">🚫</button>
-      <button class="acc-btn-square" title="Обычные" onclick="setImageMode('normal')">✔</button>
-    </div>
-  </div>
-
-  <!-- Настройки / Сброс -->
-  <div class="acc-block">
-    <span class="acc-block-title" data-kk="Настройки" data-ru="Настройки" data-en="Settings">Настройки</span>
-    <button class="btn-reset-normal" onclick="resetAllAccSettings()" data-kk="Обычная версия сайта" data-ru="Обычная версия сайта" data-en="Normal version">
-      Обычная версия сайта
-    </button>
+    {% block content %}{% endblock %}
   </div>
 </div>
-
-<!-- ЖОҒАРҒЫ КӨК TOPBAR -->
-<header class="topbar">
-  <div class="topbar-left">
-    <a href="{% url 'students:dashboard' %}" class="home-btn" title="Басты бет">🏠</a>
-  </div>
-
-  <div class="topbar-right">
-    <button class="btn-accessibility" onclick="toggleAccPanel()">
-      👁 <span data-kk="Версия для слабовидящих" data-ru="Версия для слабовидящих" data-en="Accessibility Version">Версия для слабовидящих</span>
-    </button>
-
-    {% if user.is_authenticated %}
-      <div class="user-info">
-        <span class="name">{{ user.get_full_name|default:user.username }}</span>
-        <span class="role" data-kk="Бакалавриат" data-ru="Бакалавриат" data-en="Undergraduate">Бакалавриат</span>
-      </div>
-
-      <div class="user-avatar">👤</div>
-
-      <form method="post" action="{% url 'students:logout' %}" style="display:inline;">
-        {% csrf_token %}
-        <button type="submit" class="btn-logout">🚪 <span data-kk="Шығу" data-ru="Выход" data-en="Logout">Шығу</span></button>
-      </form>
-    {% else %}
-      <a href="{% url 'students:login' %}" style="color:#fff; text-decoration:none; font-weight:bold;" data-kk="Кіру" data-ru="Войти" data-en="Login">Кіру</a>
-    {% endif %}
-
-    <!-- ТІЛДЕРДІ АУЫСТЫРУ БАҒАНЫ -->
-    <div class="lang-column">
-      <span class="lang-btn active" onclick="switchLanguage('kk', this)">Қаз</span>
-      <span class="lang-btn" onclick="switchLanguage('ru', this)">Рус</span>
-      <span class="lang-btn" onclick="switchLanguage('en', this)">Eng</span>
-    </div>
-  </div>
-</header>
-
-<main class="main-container">
-  {% block body %}
-  {% endblock %}
-</main>
+{% endwith %}
 
 <script>
-  /* =========================================================
-     1. СӘТБАЕВ САЙТЫНДАҒЫДАЙ СЛАБОВИДЯЩИХ ЛОГИКАСЫ
-     ========================================================= */
-  function toggleAccPanel() {
-    const p = document.getElementById('acc-panel');
-    p.classList.toggle('active');
+  lucide.createIcons();
+
+  // 1. Сол жақ мәзірді ашу / жабу
+  const appWrap = document.getElementById('appWrap');
+  if (localStorage.getItem('menuOpen') === '1') {
+    appWrap.classList.remove('collapsed');
+  }
+  function toggleMenu() {
+    appWrap.classList.toggle('collapsed');
+    localStorage.setItem('menuOpen', !appWrap.classList.contains('collapsed') ? '1' : '0');
   }
 
-  // Шрифт маштабы
-  let currentFontScale = parseFloat(localStorage.getItem('sat_font_scale')) || 1;
-  document.documentElement.style.setProperty('--font-scale', currentFontScale);
-
-  function changeFontSize(delta) {
-    currentFontScale += delta;
-    if (currentFontScale < 0.75) currentFontScale = 0.75;
-    if (currentFontScale > 1.6) currentFontScale = 1.6;
-    document.documentElement.style.setProperty('--font-scale', currentFontScale);
-    localStorage.setItem('sat_font_scale', currentFontScale);
+  // 2. Нашар көретіндер режимі
+  if (localStorage.getItem('accMode') === '1') {
+    document.body.classList.add('acc-mode');
+    document.getElementById('accBtn')?.classList.add('active');
+  }
+  function toggleAcc() {
+    document.body.classList.toggle('acc-mode');
+    const isOn = document.body.classList.contains('acc-mode');
+    document.getElementById('accBtn')?.classList.toggle('active', isOn);
+    localStorage.setItem('accMode', isOn ? '1' : '0');
   }
 
-  // Түстерді ауыстыру (Сәтбаев ресми 4 түсі)
-  function setSiteTheme(themeClass) {
-    document.body.classList.remove('theme-wb', 'theme-blue', 'theme-dark-brown');
-    if (themeClass !== 'normal') {
-      document.body.classList.add(themeClass);
+  // 3. ҮШ ТІЛДІ СӨЗДІК (ҚАЗ / РУС / ENG)
+  const i18n = {
+    kk: {
+      "Басты бет": "Басты бет",
+      "Өтініштер": "Өтініштер",
+      "Әлеуметтік көмек": "Әлеуметтік көмек",
+      "Психологиялық көмек": "Психологиялық көмек",
+      "AI көмекші": "AI көмекші",
+      "Университет туралы": "Университет туралы",
+      "Профиль": "Профиль",
+      "Шығу": "Шығу",
+      "Нашар көретіндерге": "Нашар көретіндерге",
+      "Кіру": "Кіру",
+      "Білім. Ғылым. Болашақ. Әлеуметтік қолдауға онлайн өтінім беріңіз.": "Білім. Ғылым. Болашақ. Әлеуметтік қолдауға онлайн өтінім беріңіз.",
+      "Университет туралы →": "Университет туралы →",
+      "Хабарландырулар": "Хабарландырулар",
+      "Маңызды": "Маңызды",
+      "Әлеуметтік көмекке құжат қабылдау": "Әлеуметтік көмекке құжат қабылдау",
+      "Күзгі семестр бойынша өтінімдер онлайн портал арқылы қабылданады.": "Күзгі семестр бойынша өтінімдер онлайн портал арқылы қабылданады.",
+      "Психологиялық қолдау орталығы": "Психологиялық қолдау орталығы",
+      "Студенттерге тегін әрі құпия кеңес беру қызметі жұмыс істейді.": "Студенттерге тегін әрі құпия кеңес беру қызметі жұмыс істейді.",
+      "Барлық қолдау түрлері": "Барлық қолдау түрлері",
+      "Жылдам қолдау": "Жылдам қолдау",
+      "Барлық қызметтер →": "Барлық қызметтер →",
+      "Өтініш беру": "Өтініш беру",
+      "Әлеуметтік қолдау алу": "Әлеуметтік қолдау алу",
+      "Кеңес пен қолдау": "Кеңес пен қолдау",
+      "Сұрақтарға жауап": "Сұрақтарға жауап",
+      "Университет ресурстары": "Университет ресурстары",
+      "Ережелер мен ақпарат": "Ережелер мен ақпарат",
+      "Соңғы өтінімдер": "Соңғы өтінімдер",
+      "Барлығы →": "Барлығы →",
+      "Әзірше өтінім жоқ.": "Әзірше өтінім жоқ.",
+      "Өтінім беру": "Өтінім беру",
+      "Өтініштерім": "Өтініштерім",
+      "Жіберілген өтінімдер мен олардың қаралу статусы": "Жіберілген өтінімдер мен олардың қаралу статусы",
+      "+ Жаңа өтініш": "+ Жаңа өтініш",
+      "Жаңа өтінім": "Жаңа өтінім",
+      "Әлеуметтік санатты таңдап, қажетті құжаттарды жүктеңіз": "Әлеуметтік санатты таңдап, қажетті құжаттарды жүктеңіз",
+      "Жіберу": "Жіберу",
+      "Бас тарту": "Бас тарту",
+      "Студенттерге арналған әлеуметтік қолдау түрлері": "Студенттерге арналған әлеуметтік қолдау түрлері",
+      "Материалдық көмек": "Материалдық көмек",
+      "Қиын жағдайдағы студенттерге біржолғы қолдау.": "Қиын жағдайдағы студенттерге біржолғы қолдау.",
+      "Тұрғын үй мәселесі": "Тұрғын үй мәселесі",
+      "Жатақханадан орын алу және жеңілдіктер.": "Жатақханадан орын алу және жеңілдіктер.",
+      "Көпбалалы отбасы": "Көпбалалы отбасы",
+      "Растайтын құжаттар негізінде әлеуметтік қолдау.": "Растайтын құжаттар негізінде әлеуметтік қолдау.",
+      "Студенттік жеңілдіктер": "Студенттік жеңілдіктер",
+      "Оқу ақысы мен шәкіртақы бойынша мүмкіндіктер.": "Оқу ақысы мен шәкіртақы бойынша мүмкіндіктер.",
+      "Кеңес алу": "Кеңес алу",
+      "Әлеуметтік сұрақтар бойынша маман кеңесі.": "Әлеуметтік сұрақтар бойынша маман кеңесі.",
+      "Біз әрқашан қолдау көрсетуге дайынбыз!": "Біз әрқашан қолдау көрсетуге дайынбыз!",
+      "Қажетті санатты таңдап, электронды түрде өтінім қалдырыңыз.": "Қажетті санатты таңдап, электронды түрде өтінім қалдырыңыз.",
+      "Өтінім беру →": "Өтінім беру →",
+      "Сіздің психологиялық саулығыңыз — біздің басты назарымызда": "Сіздің психологиялық саулығыңыз — біздің басты назарымызда",
+      "Қолдау бағыттары": "Қолдау бағыттары",
+      "Кәсіби психологпен жеке кеңес": "Кәсіби психологпен жеке кеңес",
+      "Онлайн және офлайн форматта қолдау": "Онлайн және офлайн форматта қолдау",
+      "Толық құпиялылық сақталады": "Толық құпиялылық сақталады",
+      "Жүйке және оқу мәселелері бойынша көмек": "Жүйке және оқу мәселелері бойынша көмек",
+      "Кеңеске жазылу →": "Кеңеске жазылу →",
+      "Жедел көмек": "Жедел көмек",
+      "Менің профилім": "Менің профилім",
+      "Жеке деректер мен жүйе баптаулары": "Жеке деректер мен жүйе баптаулары",
+      "Жеке ақпарат": "Жеке ақпарат",
+      "Аты:": "Аты:",
+      "Тегі:": "Тегі:",
+      "Email поштасы:": "Email поштасы:",
+      "Оқу орны:": "Оқу орны:",
+      "Өзгерістерді сақтау": "Өзгерістерді сақтау",
+      "Баптаулар": "Баптаулар",
+      "Интерфейс тілі": "Интерфейс тілі",
+      "Нашар көретіндер режимі": "Нашар көретіндер режимі",
+      "Жоғары контраст және ірі шрифт": "Жоғары контраст және ірі шрифт",
+      "Қосу / Өшіру": "Қосу / Өшіру",
+      "Менің өтінімдерімді көру": "Менің өтінімдерімді көру",
+      "Satbayev University туралы": "Satbayev University туралы",
+      "Ресми сайт": "Ресми сайт"
+    },
+    ru: {
+      "Басты бет": "Главная",
+      "Өтініштер": "Заявки",
+      "Әлеуметтік көмек": "Социальная помощь",
+      "Психологиялық көмек": "Психологическая помощь",
+      "AI көмекші": "AI помощник",
+      "Университет туралы": "Об университете",
+      "Профиль": "Профиль",
+      "Шығу": "Выйти",
+      "Нашар көретіндерге": "Для слабовидящих",
+      "Кіру": "Войти",
+      "Білім. Ғылым. Болашақ. Әлеуметтік қолдауға онлайн өтінім беріңіз.": "Знания. Наука. Будущее. Подайте онлайн-заявку на социальную поддержку.",
+      "Университет туралы →": "Об университете →",
+      "Хабарландырулар": "Объявления",
+      "Маңызды": "Важно",
+      "Әлеуметтік көмекке құжат қабылдау": "Прием документов на социальную помощь",
+      "Күзгі семестр бойынша өтінімдер онлайн портал арқылы қабылданады.": "Заявки на осенний семестр принимаются через онлайн-портал.",
+      "Психологиялық қолдау орталығы": "Центр психологической поддержки",
+      "Студенттерге тегін әрі құпия кеңес беру қызметі жұмыс істейді.": "Для студентов работает служба бесплатных и конфиденциальных консультаций.",
+      "Барлық қолдау түрлері": "Все виды поддержки",
+      "Жылдам қолдау": "Быстрая поддержка",
+      "Барлық қызметтер →": "Все услуги →",
+      "Өтініш беру": "Подать заявку",
+      "Әлеуметтік қолдау алу": "Получение соцподдержки",
+      "Кеңес пен қолдау": "Консультации и поддержка",
+      "Сұрақтарға жауап": "Ответы на вопросы",
+      "Университет ресурстары": "Ресурсы университета",
+      "Ережелер мен ақпарат": "Правила и информация",
+      "Соңғы өтінімдер": "Последние заявки",
+      "Барлығы →": "Все →",
+      "Әзірше өтінім жоқ.": "Пока нет заявок.",
+      "Өтінім беру": "Подать заявку",
+      "Өтініштерім": "Мои заявки",
+      "Жіберілген өтінімдер мен олардың қаралу статусы": "Отправленные заявки и статус их рассмотрения",
+      "+ Жаңа өтініш": "+ Новая заявка",
+      "Жаңа өтінім": "Новая заявка",
+      "Әлеуметтік санатты таңдап, қажетті құжаттарды жүктеңіз": "Выберите социальную категорию и загрузите документы",
+      "Жіберу": "Отправить",
+      "Бас тарту": "Отмена",
+      "Студенттерге арналған әлеуметтік қолдау түрлері": "Виды социальной поддержки для студентов",
+      "Материалдық көмек": "Материальная помощь",
+      "Қиын жағдайдағы студенттерге біржолғы қолдау.": "Единовременная поддержка студентам в трудной ситуации.",
+      "Тұрғын үй мәселесі": "Жилищный вопрос",
+      "Жатақханадан орын алу және жеңілдіктер.": "Предоставление места в общежитии и льготы.",
+      "Көпбалалы отбасы": "Многодетная семья",
+      "Растайтын құжаттар негізінде әлеуметтік қолдау.": "Социальная поддержка на основании подтверждающих документов.",
+      "Студенттік жеңілдіктер": "Студенческие льготы",
+      "Оқу ақысы мен шәкіртақы бойынша мүмкіндіктер.": "Возможности по оплате обучения и стипендиям.",
+      "Кеңес алу": "Получить консультацию",
+      "Әлеуметтік сұрақтар бойынша маман кеңесі.": "Консультация специалиста по социальным вопросам.",
+      "Біз әрқашан қолдау көрсетуге дайынбыз!": "Мы всегда готовы оказать поддержку!",
+      "Қажетті санатты таңдап, электронды түрде өтінім қалдырыңыз.": "Выберите нужную категорию и оставьте электронную заявку.",
+      "Өтінім беру →": "Подать заявку →",
+      "Сіздің психологиялық саулығыңыз — біздің басты назарымызда": "Ваше психологическое здоровье — наш главный приоритет",
+      "Қолдау бағыттары": "Направления поддержки",
+      "Кәсіби психологпен жеке кеңес": "Индивидуальная консультация с психологом",
+      "Онлайн және офлайн форматта қолдау": "Поддержка в онлайн и офлайн формате",
+      "Толық құпиялылық сақталады": "Гарантируется полная конфиденциальность",
+      "Жүйке және оқу мәселелері бойынша көмек": "Помощь при стрессе и учебных нагрузках",
+      "Кеңеске жазылу →": "Записаться на консультацию →",
+      "Жедел көмек": "Экстренная помощь",
+      "Менің профилім": "Мой профиль",
+      "Жеке деректер мен жүйе баптаулары": "Личные данные и настройки системы",
+      "Жеке ақпарат": "Личная информация",
+      "Аты:": "Имя:",
+      "Тегі:": "Фамилия:",
+      "Email поштасы:": "Email почта:",
+      "Оқу орны:": "Учебное заведение:",
+      "Өзгерістерді сақтау": "Сохранить изменения",
+      "Баптаулар": "Настройки",
+      "Интерфейс тілі": "Язык интерфейса",
+      "Нашар көретіндер режимі": "Режим для слабовидящих",
+      "Жоғары контраст және ірі шрифт": "Высокий контраст и крупный шрифт",
+      "Қосу / Өшіру": "Вкл / Выкл",
+      "Менің өтінімдерімді көру": "Посмотреть мои заявки",
+      "Satbayev University туралы": "О Satbayev University",
+      "Ресми сайт": "Официальный сайт"
+    },
+    en: {
+      "Басты бет": "Dashboard",
+      "Өтініштер": "Applications",
+      "Әлеуметтік көмек": "Social Support",
+      "Психологиялық көмек": "Psychological Help",
+      "AI көмекші": "AI Assistant",
+      "Университет туралы": "About University",
+      "Профиль": "Profile",
+      "Шығу": "Logout",
+      "Нашар көретіндерге": "Accessibility",
+      "Кіру": "Login",
+      "Білім. Ғылым. Болашақ. Әлеуметтік қолдауға онлайн өтінім беріңіз.": "Education. Science. Future. Apply online for student social support.",
+      "Университет туралы →": "About University →",
+      "Хабарландырулар": "Announcements",
+      "Маңызды": "Important",
+      "Әлеуметтік көмекке құжат қабылдау": "Social Support Applications Open",
+      "Күзгі семестр бойынша өтінімдер онлайн портал арқылы қабылданады.": "Fall semester applications are accepted via the online portal.",
+      "Психологиялық қолдау орталығы": "Psychological Support Center",
+      "Студенттерге тегін әрі құпия кеңес беру қызметі жұмыс істейді.": "Free and confidential counseling services are available for students.",
+      "Барлық қолдау түрлері": "All support types",
+      "Жылдам қолдау": "Quick Actions",
+      "Барлық қызметтер →": "All services →",
+      "Өтініш беру": "Apply Now",
+      "Әлеуметтік қолдау алу": "Request social support",
+      "Кеңес пен қолдау": "Counseling & care",
+      "Сұрақтарға жауап": "Instant Q&A",
+      "Университет ресурстары": "University Resources",
+      "Ережелер мен ақпарат": "Rules & guidelines",
+      "Соңғы өтінімдер": "Recent Applications",
+      "Барлығы →": "View all →",
+      "Әзірше өтінім жоқ.": "No applications yet.",
+      "Өтінім беру": "Submit application",
+      "Өтініштерім": "My Applications",
+      "Жіберілген өтінімдер мен олардың қаралу статусы": "Submitted applications and their review status",
+      "+ Жаңа өтініш": "+ New Application",
+      "Жаңа өтінім": "New Application",
+      "Әлеуметтік санатты таңдап, қажетті құжаттарды жүктеңіз": "Select your social category and upload required documents",
+      "Жіберу": "Submit",
+      "Бас тарту": "Cancel",
+      "Студенттерге арналған әлеуметтік қолдау түрлері": "Types of social support available for students",
+      "Материалдық көмек": "Financial Aid",
+      "Қиын жағдайдағы студенттерге біржолғы қолдау.": "One-time financial support for students in need.",
+      "Тұрғын үй мәселесі": "Dormitory & Housing",
+      "Жатақханадан орын алу және жеңілдіктер.": "Dormitory placement and accommodation benefits.",
+      "Көпбалалы отбасы": "Large Family Support",
+      "Растайтын құжаттар негізінде әлеуметтік қолдау.": "Social assistance based on supporting documents.",
+      "Студенттік жеңілдіктер": "Student Discounts",
+      "Оқу ақысы мен шәкіртақы бойынша мүмкіндіктер.": "Tuition fee discounts and scholarship options.",
+      "Кеңес алу": "Get Consultation",
+      "Әлеуметтік сұрақтар бойынша маман кеңесі.": "Specialist consultation on social welfare matters.",
+      "Біз әрқашан қолдау көрсетуге дайынбыз!": "We are always here to support you!",
+      "Қажетті санатты таңдап, электронды түрде өтінім қалдырыңыз.": "Choose a category and submit your application online.",
+      "Өтінім беру →": "Apply now →",
+      "Сіздің психологиялық саулығыңыз — біздің басты назарымызда": "Your mental well-being is our top priority",
+      "Қолдау бағыттары": "Support Areas",
+      "Кәсіби психологпен жеке кеңес": "1-on-1 session with a professional psychologist",
+      "Онлайн және офлайн форматта қолдау": "Online and in-person support formats",
+      "Толық құпиялылық сақталады": "Strict confidentiality is guaranteed",
+      "Жүйке және оқу мәселелері бойынша көмек": "Help with academic stress and anxiety",
+      "Кеңеске жазылу →": "Book a session →",
+      "Жедел көмек": "Urgent Help",
+      "Менің профилім": "My Profile",
+      "Жеке деректер мен жүйе баптаулары": "Personal details and system preferences",
+      "Жеке ақпарат": "Personal Information",
+      "Аты:": "First Name:",
+      "Тегі:": "Last Name:",
+      "Email поштасы:": "Email Address:",
+      "Оқу орны:": "University:",
+      "Өзгерістерді сақтау": "Save Changes",
+      "Баптаулар": "Settings",
+      "Интерфейс тілі": "Interface Language",
+      "Нашар көретіндер режимі": "Accessibility Mode",
+      "Жоғары контраст және ірі шрифт": "High contrast and larger text",
+      "Қосу / Өшіру": "Toggle",
+      "Менің өтінімдерімді көру": "View My Applications",
+      "Satbayev University туралы": "About Satbayev University",
+      "Ресми сайт": "Official Website"
     }
-    localStorage.setItem('sat_site_theme', themeClass);
-  }
+  };
 
-  // Суреттерді баптау
-  function setImageMode(mode) {
-    document.body.classList.remove('hide-images', 'grayscale-images');
-    if (mode === 'hide') document.body.classList.add('hide-images');
-    if (mode === 'grayscale') document.body.classList.add('grayscale-images');
-    localStorage.setItem('sat_img_mode', mode);
-  }
-
-  // Сброс (Обычная версия сайта)
-  function resetAllAccSettings() {
-    currentFontScale = 1;
-    document.documentElement.style.setProperty('--font-scale', 1);
-    document.body.classList.remove('theme-wb', 'theme-blue', 'theme-dark-brown', 'hide-images', 'grayscale-images');
-    localStorage.removeItem('sat_font_scale');
-    localStorage.removeItem('sat_site_theme');
-    localStorage.removeItem('sat_img_mode');
-    document.getElementById('acc-panel').classList.remove('active');
-  }
-
-  // Сақталған баптауларды қайта жүктеу
-  const savedTheme = localStorage.getItem('sat_site_theme');
-  if (savedTheme) setSiteTheme(savedTheme);
-  const savedImg = localStorage.getItem('sat_img_mode');
-  if (savedImg) setImageMode(savedImg);
-
-  /* =========================================================
-     2. ТІЛДЕРДІ АУЫСТЫРУ ЛОГИКАСЫ (ҚАЗ / РУС / ENG)
-     ========================================================= */
-  function switchLanguage(lang, btnElement) {
-    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
-    if (btnElement) {
-      btnElement.classList.add('active');
-    } else {
-      const match = Array.from(document.querySelectorAll('.lang-btn')).find(b => b.textContent.toLowerCase().includes(lang === 'kk' ? 'қаз' : lang === 'ru' ? 'рус' : 'eng'));
-      if (match) match.classList.add('active');
-    }
-
-    document.querySelectorAll('[data-' + lang + ']').forEach(el => {
-      const text = el.getAttribute('data-' + lang);
-      if (text) {
-        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
-          el.placeholder = text;
-        } else {
-          el.textContent = text;
+  function applyLanguage(lang) {
+    const dict = i18n[lang] || i18n.kk;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while (node = walker.nextNode()) {
+      const parent = node.parentElement;
+      if (!parent || ['SCRIPT', 'STYLE'].includes(parent.tagName)) continue;
+      if (!node._origText) {
+        const trimmed = node.nodeValue.trim();
+        if (trimmed && i18n.kk[trimmed]) {
+          node._origText = trimmed;
+          node._raw = node.nodeValue;
         }
       }
+      if (node._origText && dict[node._origText]) {
+        node.nodeValue = node._raw.replace(node._origText, dict[node._origText]);
+      }
+    }
+
+    document.querySelectorAll('.lang-box button').forEach(btn => {
+      const bText = btn.textContent.trim().toLowerCase();
+      const isMatch = (lang === 'kk' && bText === 'қаз') ||
+                      (lang === 'ru' && bText === 'рус') ||
+                      (lang === 'en' && bText === 'eng');
+      btn.classList.toggle('on', isMatch);
     });
 
-    localStorage.setItem('app_lang', lang);
+    const radios = document.querySelectorAll('input[name="prof_lang"]');
+    if (radios.length === 3) {
+      radios[0].checked = (lang === 'kk');
+      radios[1].checked = (lang === 'ru');
+      radios[2].checked = (lang === 'en');
+    }
+
+    localStorage.setItem('siteLang', lang);
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    const savedLang = localStorage.getItem('app_lang') || 'kk';
-    switchLanguage(savedLang, null);
+  function setLang(btn) {
+    const txt = btn.textContent.trim().toLowerCase();
+    const lang = txt === 'рус' ? 'ru' : (txt === 'eng' ? 'en' : 'kk');
+    applyLanguage(lang);
+  }
+
+  document.querySelectorAll('input[name="prof_lang"]').forEach((radio, idx) => {
+    radio.addEventListener('change', () => {
+      applyLanguage(idx === 1 ? 'ru' : (idx === 2 ? 'en' : 'kk'));
+    });
   });
+
+  const savedLang = localStorage.getItem('siteLang') || 'kk';
+  applyLanguage(savedLang);
 </script>
 </body>
 </html>

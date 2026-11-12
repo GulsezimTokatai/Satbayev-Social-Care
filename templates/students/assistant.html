@@ -1,0 +1,43 @@
+{% extends 'students/base.html' %}
+{% block content %}
+<h1 class="page-title">🤖 AI көмекші</h1>
+<div class="chat-grid">
+  <div class="chatbox">
+    <div class="chatlog" id="log"></div>
+    <div class="chips">
+      <button onclick="ask('Өтінім қалай беріледі?')">Өтінімді қалай беру керек?</button>
+      <button onclick="ask('Қандай құжаттар керек?')">Құжаттар</button>
+      <button onclick="ask('Менің өтінімімнің статусы')">Статусым</button>
+    </div>
+    <div class="chatin">
+      <input id="q" placeholder="Сұрағыңызды жазыңыз...">
+      <button class="btn" onclick="ask()">➤</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Жиі қойылатын сұрақтар</h2>
+    <ul class="checks">
+      <li>Өтінім қалай беріледі?</li>
+      <li>Қандай құжаттар керек?</li>
+      <li>Өтінім қашан қаралады?</li>
+    </ul>
+  </div>
+</div>
+<script>
+const csrf = "{{ csrf_token }}", log = document.getElementById('log'), inp = document.getElementById('q');
+function add(t, me){
+  const d = document.createElement('div'); d.className = 'msg' + (me ? ' me' : '');
+  const s = document.createElement('span'); s.textContent = t; d.appendChild(s);
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+async function ask(text){
+  const q = (text || inp.value).trim(); if(!q) return;
+  add(q, true); inp.value = '';
+  const r = await fetch("{% url 'students:chat_api' %}", {method:'POST',
+    headers:{'X-CSRFToken':csrf,'Content-Type':'application/x-www-form-urlencoded'}, body:'q='+encodeURIComponent(q)});
+  add((await r.json()).a, false);
+}
+inp.addEventListener('keydown', e => { if(e.key === 'Enter') ask(); });
+add('Сәлем! Мен Social Care AI көмекшісімін. Сұрағыңызды қойыңыз.', false);
+</script>
+{% endblock %}

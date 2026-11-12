@@ -1,0 +1,27 @@
+{% extends 'students/base.html' %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Әлеуметтік көмек</h1>
+    <p class="page-sub">Студенттерге арналған әлеуметтік қолдау түрлері</p>
+  </div>
+</div>
+
+<div class="split-grid">
+  <div class="grid-3">
+    <div class="info-card"><div class="ic"><i data-lucide="wallet"></i></div><b>Материалдық көмек</b><span>Қиын жағдайдағы студенттерге біржолғы қолдау.</span></div>
+    <div class="info-card"><div class="ic"><i data-lucide="home"></i></div><b>Тұрғын үй мәселесі</b><span>Жатақханадан орын алу және жеңілдіктер.</span></div>
+    <div class="info-card"><div class="ic"><i data-lucide="users"></i></div><b>Көпбалалы отбасы</b><span>Растайтын құжаттар негізінде әлеуметтік қолдау.</span></div>
+    <div class="info-card"><div class="ic"><i data-lucide="graduation-cap"></i></div><b>Студенттік жеңілдіктер</b><span>Оқу ақысы мен шәкіртақы бойынша мүмкіндіктер.</span></div>
+    <div class="info-card"><div class="ic"><i data-lucide="message-square"></i></div><b>Кеңес алу</b><span>Әлеуметтік сұрақтар бойынша маман кеңесі.</span></div>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;background:var(--soft)">
+    <div>
+      <h3 style="color:var(--navy);margin-bottom:8px">Біз әрқашан қолдау көрсетуге дайынбыз!</h3>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5">Қажетті санатты таңдап, электронды түрде өтінім қалдырыңыз.</p>
+    </div>
+    <a href="{% url 'students:apply' %}" class="btn" style="margin-top:20px">Өтінім беру →</a>
+  </div>
+</div>
+{% endblock %}

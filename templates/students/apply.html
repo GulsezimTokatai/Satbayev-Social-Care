@@ -1,12 +1,92 @@
 {% extends 'students/base.html' %}
-{% block crumb %}Өтінім беру{% endblock %}
 {% block content %}
-<h1>Жаңа өтінім</h1>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Жаңа өтінім</h1>
+    <p class="page-sub">Әлеуметтік санатты таңдап, қажетті құжаттарды жүктеңіз</p>
+  </div>
+</div>
+
 <div class="card">
-  <form method="post" enctype="multipart/form-data">
+  <form method="post" enctype="multipart/form-data" id="appForm">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button class="btn" type="submit">Жіберу</button>
+
+    {% for field in form %}
+      {% if 'category' in field.name or 'санат' in field.label|lower %}
+        <!-- ӘЛЕУМЕТТІК САНАТ (Тізім + Басқасы) -->
+        <p>
+          <label for="catSelect">{{ field.label }}:</label>
+          <select id="catSelect" onchange="handleCategoryChange()" required style="cursor:pointer;">
+            <option value="" disabled selected>-- Әлеуметтік санатты таңдаңыз --</option>
+            <option value="Көпбалалы отбасы">Көпбалалы отбасы</option>
+            <option value="Толық емес отбасы">Толық емес отбасы</option>
+            <option value="Мүмкіндігі шектеулі студент">Мүмкіндігі шектеулі студент</option>
+            <option value="Жетім немесе ата-ана қамқорлығынсыз қалған студент">Жетім немесе ата-ана қамқорлығынсыз қалған студент</option>
+            <option value="Аз қамтылған отбасы (АӘК алушы)">Аз қамтылған отбасы (АӘК алушы)</option>
+            <option value="Жатақханадан орын алу">Жатақханадан орын алу</option>
+            <option value="Психологиялық кеңеске жазылу">Психологиялық кеңеске жазылу</option>
+            <option value="other">✏️ Басқасы (өзім жазамын)</option>
+          </select>
+
+          <!-- "Басқасы" таңдалғанда ашылатын қосымша өріс -->
+          <input type="text" id="customCatInput" placeholder="Өз санатыңызды жазыңыз..." 
+                 oninput="syncCustomCategory()" 
+                 style="display:none; margin-top:10px; border-color:var(--blue); background:#fff;">
+
+          <!-- Django-ға нақты мән жіберетін жасырын өріс -->
+          <input type="hidden" name="{{ field.html_name }}" id="realCategoryInput" value="{{ field.value|default:'' }}">
+          {% if field.errors %}<span class="errorlist">{{ field.errors }}</span>{% endif %}
+        </p>
+      {% else %}
+        <!-- Қалған өрістер (Құжат PDF, Себебі / Ескерту) -->
+        <p>
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+          {% if field.errors %}<span class="errorlist">{{ field.errors }}</span>{% endif %}
+        </p>
+      {% endif %}
+    {% endfor %}
+
+    <div style="display:flex; gap:10px; margin-top:18px;">
+      <button type="submit" class="btn">Жіберу</button>
+      <a href="{% url 'students:my_applications' %}" class="btn out">Бас тарту</a>
+    </div>
   </form>
 </div>
+
+<script>
+  const catSelect = document.getElementById('catSelect');
+  const customInput = document.getElementById('customCatInput');
+  const realInput = document.getElementById('realCategoryInput');
+
+  function handleCategoryChange() {
+    if (catSelect.value === 'other') {
+      customInput.style.display = 'block';
+      customInput.required = true;
+      customInput.focus();
+      realInput.value = customInput.value;
+    } else {
+      customInput.style.display = 'none';
+      customInput.required = false;
+      realInput.value = catSelect.value;
+    }
+  }
+
+  function syncCustomCategory() {
+    realInput.value = customInput.value;
+  }
+
+  // Егер формада қате болып бет қайта жүктелсе, бұрынғы мәнді қалпына келтіру
+  if (realInput && realInput.value) {
+    const exists = Array.from(catSelect.options).some(opt => opt.value === realInput.value);
+    if (exists) {
+      catSelect.value = realInput.value;
+    } else {
+      catSelect.value = 'other';
+      customInput.style.display = 'block';
+      customInput.value = realInput.value;
+    }
+  }
+</script>
 {% endblock %}
