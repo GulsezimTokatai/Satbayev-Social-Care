@@ -6,7 +6,8 @@ from django.db import models as dj_models
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-
+from django.contrib import messages
+from .forms import StudentRegisterForm
 from staff_panel.models import Application
 
 FIELD_NAMES = [f.name for f in Application._meta.get_fields()]
@@ -25,20 +26,24 @@ class ApplicationForm(forms.ModelForm):
     class Meta:
         model = Application
         exclude = [n for n in (OWNER_FIELD, 'status', 'created_at', 'updated_at') if n]
-
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for f in self.fields.values():
+            f.error_messages['required'] = 'Бұл өрісті толтырыңыз.'
 
 def register(request):
-    form = UserCreationForm(request.POST or None)
+    form = StudentRegisterForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         user = form.save()
         login(request, user)
+        messages.success(request, 'Аккаунт жасалды. Енді өтінім бере аласыз.')
         return redirect('students:dashboard')
     return render(request, 'students/register.html', {'form': form})
 
 
 @login_required
 def dashboard(request):
-    apps = user_applications(request.user)
+    apps = Application.objects.filter(student=request.user).order_by('-id')
     return render(request, 'students/dashboard.html', {
         'applications': apps[:5],
         'total': apps.count(),
@@ -47,16 +52,24 @@ def dashboard(request):
 
 from django.contrib import messages
 
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.shortcuts import render, redirect
+
 @login_required
 def profile(request):
+    user = request.user
     if request.method == 'POST':
-        request.user.first_name = request.POST.get('first_name', '').strip()
-        request.user.last_name = request.POST.get('last_name', '').strip()
-        request.user.email = request.POST.get('email', '').strip()
-        request.user.save()
+        user.first_name = request.POST.get('first_name', '').strip()
+        user.last_name = request.POST.get('last_name', '').strip()
+        email = request.POST.get('email', '').strip()
+        if email:
+            user.email = email
+        user.save()
         messages.success(request, 'Профиль деректері сәтті сақталды!')
         return redirect('students:profile')
-    return render(request, 'students/profile.html')
+
+    return render(request, 'students/profile.html', {'user': user})
 
 
 @login_required
@@ -68,6 +81,7 @@ def apply(request):
             setattr(app, OWNER_FIELD, request.user)
         app.save()
         form.save_m2m()
+        messages.success(request, 'Өтінім жіберілді. Статусын "Өтініштер" бөлімінен көре аласыз.')
         return redirect('students:application_detail', pk=app.pk)
     return render(request, 'students/apply.html', {'form': form})
 
@@ -158,3 +172,7 @@ def assistant(request):
 @login_required
 def about(request):
     return render(request, 'students/about.html')
+
+@login_required
+def design_system(request):
+    return render(request, 'students/design_system.html')

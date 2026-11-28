@@ -1,0 +1,150 @@
+{% extends 'students/base.html' %}
+{% block title %}Design System · Satbayev Social Care{% endblock %}
+{% block content %}
+<h1 class="page-title">Design System</h1>
+
+<div class="card">
+  <h2>Түстер</h2>
+  <div class="swatches">
+    <div class="sw" style="background:var(--navy)">Navy<br>#0B2A6B<br>Мәзір, тақырып</div>
+    <div class="sw" style="background:var(--blue)">Blue<br>#1D5BD6<br>Негізгі әрекет</div>
+    <div class="sw light" style="background:var(--soft)">Soft<br>#EAF0FD<br>Белгі фоны</div>
+    <div class="sw light" style="background:var(--bg)">Background<br>#EEF2FB<br>Бет фоны</div>
+    <div class="sw light" style="background:var(--ok)">Success<br>#DCF5E4<br>Қабылданды</div>
+    <div class="sw light" style="background:var(--wait)">Warning<br>#FFF3DC<br>Қаралуда</div>
+    <div class="sw light" style="background:var(--bad)">Error<br>#FDE2E2<br>Қабылданбады</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Типография</h2>
+  <p style="font-size:24px;color:var(--navy)"><b>Тақырып H1 · 24px</b></p>
+  <p style="font-size:17px;color:var(--navy)"><b>Бөлім тақырыбы H2 · 17px</b></p>
+  <p style="font-size:14px">Негізгі мәтін · 14-16px · Segoe UI</p>
+  <p style="font-size:12px;color:var(--muted)">Қосымша мәтін · 12px</p>
+</div>
+
+<div class="card">
+  <h2>Батырмалар және күйлер</h2>
+  <div class="ds-row">
+    <button class="btn" type="button">Негізгі</button>
+    <button class="btn out" type="button">Қосымша</button>
+    <button class="btn" type="button" disabled>Өшірулі</button>
+  </div>
+  <p style="color:var(--muted);font-size:13px">Мөлшері кемінде 44px. Фокуста сары контур көрінеді (Tab басыңыз).</p>
+</div>
+
+<div class="card">
+  <h2>Енгізу өрісі</h2>
+  <form onsubmit="return false">
+    <p><label for="ds1">Қалыпты өріс</label><input id="ds1" placeholder="Мысалы: Айгерім"></p>
+    <p><label for="ds2">Қате күйі</label>
+      <ul class="errorlist"><li>Бұл өрісті толтырыңыз.</li></ul>
+      <input id="ds2" aria-invalid="true"></p>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Статус белгілері</h2>
+  <div class="ds-row">
+    <span class="st st-pending">Қаралуда</span>
+    <span class="st st-approved">Қабылданды</span>
+    <span class="st st-rejected">Қабылданбады</span>
+    <span class="st st-returned">Түзетуге қайтарылды</span>
+  </div>
+  <p style="color:var(--muted);font-size:13px">Статус әрқашан мәтінмен жазылады, тек түспен емес.</p>
+</div>
+
+<div class="card">
+  <h2>Хабарландырулар</h2>
+  <ul class="msgs">
+    <li class="success">Өтінім жіберілді.</li>
+    <li class="error">Файлды жүктеу мүмкін болмады. Файл өлшемін тексеріп, қайтадан көріңіз.</li>
+    <li class="info">Қабылдау кезеңі туралы ақпаратты қызметкерден нақтылаңыз.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>Карточка және Empty State</h2>
+  <div class="row"><div class="ic" aria-hidden="true">📄</div><div class="info"><b>Өтінім №1</b><small>12.11.2026</small></div><span class="st st-pending">Қаралуда</span></div>
+  {% include 'students/_empty.html' with title="Әзірше өтінім жоқ" text="Өтінім жібергенде, оның статусы осы жерде көрінеді." %}
+</div>
+<div class="card">
+  <h2>UI States (Интерфейс күйлері — Лабораториялық жұмыс №8)</h2>
+  <p style="color:var(--muted);margin-bottom:16px">Әр хабарлама жағдайды түсіндіреді, анық жазылған және келесі әрекетті ұсынады.</p>
+
+  <div class="states-grid">
+    <!-- 1. Loading -->
+    <div class="state-card">
+      <span class="st-label">1. Loading (Жүктелу)</span>
+      <div class="ui-msg loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <div>
+          <b>Өтінім жіберілуде…</b>
+          <small>Құжаттар серверге жүктелуде, бетті жаппаңыз.</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Success -->
+    <div class="state-card">
+      <span class="st-label">2. Success (Сәтті орындалу)</span>
+      <div class="ui-msg success">
+        <span class="st-ic" aria-hidden="true">✔</span>
+        <div>
+          <b>Өтінім сәтті жіберілді.</b>
+          <small>Статусын «Өтініштер» бөлімінен көре аласыз.</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Error -->
+    <div class="state-card">
+      <span class="st-label">3. Error (Қате)</span>
+      <div class="ui-msg error">
+        <span class="st-ic" aria-hidden="true">⚠</span>
+        <div>
+          <b>Өтінімді жіберу мүмкін болмады.</b>
+          <small>Файл форматын немесе бос өрістерді тексеріп, қайтадан көріңіз.</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Warning -->
+    <div class="state-card">
+      <span class="st-label">4. Warning (Ескерту)</span>
+      <div class="ui-msg warning">
+        <span class="st-ic" aria-hidden="true">⚡</span>
+        <div>
+          <b>Құжат мерзімі аяқталуға жақын.</b>
+          <small>Түзетілген анықтаманы 3 жұмыс күні ішінде жүктеңіз.</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Confirmation -->
+    <div class="state-card">
+      <span class="st-label">5. Confirmation (Растау)</span>
+      <div class="ui-confirm">
+        <b>Өтінімді жіберуді растайсыз ба?</b>
+        <small>Жіберілгеннен кейін құжаттарды өзгерту мүмкін болмайды.</small>
+        <div class="ds-row" style="margin-top:10px;margin-bottom:0">
+          <button class="btn" type="button" style="min-height:36px;padding:6px 14px;font-size:13px">Иә, жіберу</button>
+          <button class="btn out" type="button" style="min-height:36px;padding:6px 14px;font-size:13px">Бас тарту</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Empty State -->
+    <div class="state-card">
+      <span class="st-label">6. Empty State (Бос күй)</span>
+      <div class="ui-empty-mini">
+        <div style="font-size:28px">📭</div>
+        <b>Әзірше өтінім жоқ</b>
+        <small>Алғашқы өтінімді жібергенде статусы осында шығады.</small>
+        <a class="btn" href="{% url 'students:apply' %}" style="min-height:36px;padding:6px 14px;font-size:13px;margin-top:8px">+ Өтінім беру</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

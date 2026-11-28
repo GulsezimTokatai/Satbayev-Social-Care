@@ -1,10 +1,11 @@
 {% for a in applications %}
 <a class="row" href="{% url 'students:application_detail' a.pk %}">
-  <div class="ic">📄</div>
+  <div class="ic" aria-hidden="true">📄</div>
   <div class="info"><b>Өтінім №{{ a.pk }}</b><small>{{ a.created_at|date:"d.m.Y" }}</small></div>
   <span class="st st-{{ a.status|slugify }}">{{ a.get_status_display }}</span>
-  <span>›</span>
+  <span aria-hidden="true">›</span>
 </a>
 {% empty %}
-<div class="card">Әзірше өтінім жоқ. <a href="{% url 'students:apply' %}">Өтінім беру</a></div>
+  {% url 'students:apply' as apply_url %}
+  {% include 'students/_empty.html' with title="Әзірше өтінім жоқ" text="Өтінім жібергенде, оның статусы осы жерде көрінеді." url=apply_url button="Өтінім беру" %}
 {% endfor %}

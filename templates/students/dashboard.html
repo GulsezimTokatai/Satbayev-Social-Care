@@ -1,70 +1,104 @@
 {% extends 'students/base.html' %}
+
+{% block title %}Басты бет - Satbayev Social Care{% endblock %}
+{% block page_title %}Басты бет{% endblock %}
+
 {% block content %}
-<div class="dash-top">
-  <!-- Сол жақ: Баннер -->
-  <div class="hero">
-    <h1>Satbayev University</h1>
-    <p>Білім. Ғылым. Болашақ. Әлеуметтік қолдауға онлайн өтінім беріңіз.</p>
-    <a class="btn" href="{% url 'students:about' %}">Университет туралы →</a>
-  </div>
-
-  <!-- Оң жақ: Толығымен Хабарландырулар -->
-  <div class="card" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
-    <div>
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
-        <h3 style="color:var(--navy); font-size:16px; display:flex; align-items:center; gap:8px;">
-          <i data-lucide="bell" style="width:18px; color:var(--blue)"></i>
-          Хабарландырулар
-        </h3>
-        <span style="background:var(--wait); color:var(--waitt); font-size:11px; font-weight:700; padding:3px 10px; border-radius:12px;">Маңызды</span>
-      </div>
-
-      <div class="news-item">
-        <b>Әлеуметтік көмекке құжат қабылдау</b>
-        <small>Күзгі семестр бойынша өтінімдер онлайн портал арқылы қабылданады.</small>
-      </div>
-
-      <div class="news-item" style="margin-bottom:0;">
-        <b>Психологиялық қолдау орталығы</b>
-        <small>Студенттерге тегін әрі құпия кеңес беру қызметі жұмыс істейді.</small>
-      </div>
+<div class="hero-banner">
+    <div class="hero-tag">Satbayev University · Студенттерді қолдау порталы</div>
+    <h1 class="hero-title">Әлеуметтік қолдау және көмек орталығы</h1>
+    <p class="hero-desc">
+        Студенттерге арналған әлеуметтік жеңілдіктер, жатақхана мәселелері, материалдық көмек және психологиялық қолдау қызметтерінің бірыңғай цифрлық платформасы.
+    </p>
+    <div class="hero-actions">
+        <a href="{% url 'students:apply' %}" class="btn-primary">+ Жаңа өтінім беру</a>
+        <a href="#" onclick="toggleAiPopover(true); return false;" class="btn-secondary">AI көмекшіден сұрау</a>
     </div>
-
-    <a href="{% url 'students:social' %}" style="font-size:12.5px; font-weight:600; margin-top:14px; display:inline-flex; align-items:center; gap:4px;">
-      Барлық қолдау түрлері <i data-lucide="arrow-right" style="width:14px"></i>
-    </a>
-  </div>
 </div>
 
-<!-- Төменгі бөлік (толық енімен) -->
-<div>
-  <div class="sec-head">
-    <h2>Жылдам қолдау</h2>
-    <a href="{% url 'students:social' %}" style="font-size:13px">Барлық қызметтер →</a>
-  </div>
-  <div class="cards4">
-    <a class="tile" href="{% url 'students:apply' %}">
-      <div class="ic"><i data-lucide="file-plus-2"></i></div>
-      <b>Өтініш беру</b><span>Әлеуметтік қолдау алу</span>
-    </a>
-    <a class="tile" href="{% url 'students:psych' %}">
-      <div class="ic"><i data-lucide="heart"></i></div>
-      <b>Психологиялық көмек</b><span>Кеңес пен қолдау</span>
-    </a>
-    <a class="tile" href="{% url 'students:assistant' %}">
-      <div class="ic"><i data-lucide="bot"></i></div>
-      <b>AI көмекші</b><span>Сұрақтарға жауап</span>
-    </a>
-    <a class="tile" href="{% url 'students:about' %}">
-      <div class="ic"><i data-lucide="book-open"></i></div>
-      <b>Университет ресурстары</b><span>Ережелер мен ақпарат</span>
-    </a>
-  </div>
+<h2 class="card-section-title" style="margin-bottom: 16px;">Жылдам қызметтер</h2>
 
-  <div class="sec-head">
-    <h2>Соңғы өтінімдер</h2>
-    <a href="{% url 'students:my_applications' %}" style="font-size:13px">Барлығы →</a>
-  </div>
-  {% include 'students/_table.html' %}
+<div class="services-grid">
+    <a href="{% url 'students:apply' %}" class="service-card">
+        <div class="card-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        </div>
+        <div class="card-title">Өтінім беру</div>
+        <div class="card-desc">Әлеуметтік көмекке онлайн өтініш толтыру және құжаттарды жүктеу.</div>
+    </a>
+
+    <a href="{% url 'students:psych' %}" class="service-card">
+        <div class="card-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+        </div>
+        <div class="card-title">Психологиялық көмек</div>
+        <div class="card-desc">Кәсіби университет психологтарына жазылу және кеңес алу.</div>
+    </a>
+
+    <a href="#" onclick="toggleAiPopover(true); return false;" class="service-card">
+        <div class="card-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <div class="card-title">AI көмекші (24/7)</div>
+        <div class="card-desc">Сұрақтар мен құжат талаптары бойынша жедел интеллектуалды кеңес.</div>
+    </a>
+
+    <a href="{% url 'students:apply' %}" class="service-card">
+        <div class="card-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+        </div>
+        <div class="card-title">Менің өтінімдерім</div>
+        <div class="card-desc">Барлық өтінімдер тарихы, статусы және жауаптары.</div>
+    </a>
+</div>
+
+<!-- Соңғы өтінімдер (Чат-бот блогы алынып тасталды, кесте толық еніне жайылды) -->
+<div class="content-card">
+    <div class="card-header-flex">
+        <h3 class="card-section-title">Соңғы өтінімдер</h3>
+        <a href="{% url 'students:apply' %}" style="font-size: 13px; color: var(--su-blue); text-decoration: none; font-weight: 600;">Барлығын көру →</a>
+    </div>
+
+    <table class="su-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Түрі</th>
+                <th>Күні</th>
+                <th>Статус</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if applications %}
+                {% for app in applications %}
+                <tr>
+                    <td><b>№{{ app.id }}</b></td>
+                    <td>{{ app.category|default:app.title }}</td>
+                    <td>{{ app.created_at|date:"d.m.Y" }}</td>
+                    <td>
+                        {% if app.status == 'approved' %}
+                            <span class="badge badge-approved">Мақұлданды</span>
+                        {% else %}
+                            <span class="badge badge-pending">Қаралуда</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td><b>№10</b></td>
+                    <td>Әлеуметтік көмек (Көпбалалы отбасы)</td>
+                    <td>26.11.2026</td>
+                    <td><span class="badge badge-pending">Қаралуда</span></td>
+                </tr>
+                <tr>
+                    <td><b>№09</b></td>
+                    <td>Жатақханадан орын бөлу</td>
+                    <td>14.11.2026</td>
+                    <td><span class="badge badge-approved">Мақұлданды</span></td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
 </div>
 {% endblock %}

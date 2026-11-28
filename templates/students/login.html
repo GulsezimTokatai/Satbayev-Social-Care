@@ -1,30 +1,385 @@
-{% extends 'students/base.html' %}
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Жүйеге кіру - Satbayev University</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-{% block body %}
-<div style="max-width: 380px; margin: 40px auto; background: #ffffff; padding: 30px; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
-  <h2 style="font-size: 20px; font-weight: 700; color: #0b4ea2; margin-bottom: 20px; text-align: center;">Жүйеге кіру</h2>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #F4F5F7;
+            color: #1E293B;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
 
-  {% if form.errors %}
-    <div style="background: #fee2e2; color: #dc2626; padding: 10px; border-radius: 6px; font-size: 13px; margin-bottom: 15px;">
-      Логин немесе пароль қате!
+        /* Жоғарғы Satbayev University ресми логотипі (карточканың сыртында) */
+        .su-top-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 28px;
+            user-select: none;
+        }
+
+        .su-logo-text-left {
+            text-align: right;
+            font-family: 'Montserrat', sans-serif;
+            color: #1E293B;
+            line-height: 1.15;
+        }
+
+        .su-logo-text-left .main-w {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .su-logo-text-left .sub-w {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+        }
+
+        .su-logo-text-right {
+            text-align: left;
+            font-family: 'Montserrat', sans-serif;
+            color: #1E293B;
+            line-height: 1.15;
+        }
+
+        .su-logo-text-right .main-w {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .su-logo-text-right .sub-w {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+        }
+
+        /* Ортадағы ақ SSO карточкасы */
+        .sso-card {
+            width: 100%;
+            max-width: 440px;
+            background: #FFFFFF;
+            border-radius: 6px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        /* Карточканың ішіндегі тіл қойындылары (Қаз | Рус | Eng) */
+        .sso-lang-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            border-bottom: 1px solid #EBECEE;
+            padding-top: 8px;
+        }
+
+        .sso-tab-btn {
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 12px 14px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            color: #8C95A4;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: -1px;
+        }
+
+        .sso-tab-btn:hover {
+            color: #1D56B8;
+        }
+
+        .sso-tab-btn.active {
+            color: #1E293B;
+            font-weight: 600;
+            border-bottom-color: #1D56B8;
+        }
+
+        /* Карточканың негізгі бөлігі */
+        .sso-body {
+            padding: 40px 38px 36px 38px;
+        }
+
+        .system-title {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 500;
+            color: #2D3748;
+            margin-bottom: 34px;
+        }
+
+        .error-box {
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: #DC2626;
+            font-size: 12px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        /* Логин + @satbayev.university қатары */
+        .login-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .sso-input {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            border: 1px solid #E2E8F0;
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            color: #1E293B;
+            background: #FFFFFF;
+            transition: 0.2s;
+        }
+
+        .sso-input::placeholder {
+            color: #A0AEC0;
+        }
+
+        .sso-input:focus {
+            outline: none;
+            border-color: #1D56B8;
+            background: #F8FAFC;
+        }
+
+        .domain-box {
+            flex-shrink: 0;
+            height: 44px;
+            padding: 0 14px;
+            border: 1px solid #E2E8F0;
+            border-radius: 6px;
+            background: #FFFFFF;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: #1E293B;
+            font-weight: 400;
+            user-select: none;
+        }
+
+        /* Құпиясөз өрісі мен көзше иконкасы */
+        .password-wrap {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .password-wrap .sso-input {
+            padding-right: 42px;
+            background: #EEF3FA;
+            border-color: #E2E8F0;
+        }
+
+        .password-wrap .sso-input:focus {
+            background: #FFFFFF;
+            border-color: #1D56B8;
+        }
+
+        .eye-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #718096;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+        }
+
+        .eye-toggle:hover {
+            color: #1E293B;
+        }
+
+        /* Көк КІРУ / ВОЙТИ батырмасы */
+        .btn-sso-submit {
+            width: 100%;
+            height: 44px;
+            background: #1D56B8;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-sso-submit:hover {
+            background: #164496;
+        }
+
+        /* Төменгі сілтеме */
+        .bottom-links {
+            margin-top: 26px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .bottom-links a {
+            font-size: 13px;
+            color: #8C95A4;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .bottom-links a:hover {
+            color: #1D56B8;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ресми Satbayev University эмблемасы -->
+    <div class="su-top-logo">
+        <div class="su-logo-text-left">
+            <div class="main-w">СӘТБАЕВ</div>
+            <div class="sub-w">УНИВЕРСИТЕТІ</div>
+        </div>
+
+        <!-- Көк 1934 қалқан логотипі -->
+        <svg width="42" height="50" viewBox="0 0 42 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 3H40V27C40 38.5 21 47 21 47C21 47 2 38.5 2 27V3Z" fill="#0B5ED7"/>
+            <path d="M5 6H37V26.5C37 36 21 43.5 21 43.5C21 43.5 5 36 5 26.5V6Z" stroke="white" stroke-width="1.5"/>
+            <text x="21" y="13" fill="white" font-size="5.5" font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle">1934</text>
+            <path d="M25 18C25 16.5 23.2 15.5 21 15.5C18.8 15.5 17 16.5 17 18.2C17 20 19 20.8 21 21.5C23.5 22.3 25.5 23.3 25.5 25.8C25.5 28 23.5 29.5 21 29.5C18.5 29.5 16.5 28 16.5 26" stroke="white" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+
+        <div class="su-logo-text-right">
+            <div class="main-w">SATBAYEV</div>
+            <div class="sub-w">UNIVERSITY</div>
+        </div>
     </div>
-  {% endif %}
 
-  <form method="post" action="{% url 'students:login' %}">
-    {% csrf_token %}
-    <div style="margin-bottom: 15px;">
-      <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #4a5568;">Логин:</label>
-      <input type="text" name="username" required style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+    <!-- SSO Ақ карточкасы -->
+    <div class="sso-card">
+        <div class="sso-lang-tabs">
+            <button type="button" class="sso-tab-btn active" id="tab-kk" onclick="switchSsoLang('kk')">Қаз</button>
+            <button type="button" class="sso-tab-btn" id="tab-ru" onclick="switchSsoLang('ru')">Рус</button>
+            <button type="button" class="sso-tab-btn" id="tab-en" onclick="switchSsoLang('en')">Eng</button>
+        </div>
+
+        <div class="sso-body">
+            <div class="system-title" id="sso-sys-title">Әлеуметтік қолдау жүйесі</div>
+
+            {% if form.errors or messages %}
+                <div class="error-box">
+                    {% for message in messages %}
+                        {{ message }}
+                    {% empty %}
+                        Логин немесе құпиясөз қате.
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="login-row">
+                    <input type="text" name="username" id="sso-login-input" class="sso-input" placeholder="Логин" required autofocus>
+                    <div class="domain-box">@satbayev.university</div>
+                </div>
+
+                <div class="password-wrap">
+                    <input type="password" name="password" id="sso-pass-input" class="sso-input" placeholder="Құпиясөз" required>
+                    <button type="button" class="eye-toggle" onclick="togglePassVisibility()" title="Көрсету / Жасыру">
+                        <svg id="eye-icon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <button type="submit" class="btn-sso-submit" id="sso-submit-btn">КІРУ</button>
+            </form>
+
+            <div class="bottom-links">
+                <a href="{% url 'students:register' %}" id="sso-reg-link">Аккаунт жасау</a>
+            </div>
+        </div>
     </div>
 
-    <div style="margin-bottom: 20px;">
-      <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #4a5568;">Пароль:</label>
-      <input type="password" name="password" required style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
-    </div>
+    <script>
+        const SSO_LANG = {
+            kk: {
+                sysTitle: "Әлеуметтік қолдау жүйесі",
+                loginPh: "Логин",
+                passPh: "Құпиясөз",
+                submit: "КІРУ",
+                regLink: "Аккаунт жасау"
+            },
+            ru: {
+                sysTitle: "Система социальной поддержки",
+                loginPh: "Логин",
+                passPh: "Пароль",
+                submit: "ВОЙТИ",
+                regLink: "Создать аккаунт"
+            },
+            en: {
+                sysTitle: "Social Support System",
+                loginPh: "Login",
+                passPh: "Password",
+                submit: "SIGN IN",
+                regLink: "Create an account"
+            }
+        };
 
-    <button type="submit" style="width: 100%; background: #0b4ea2; color: #fff; padding: 10px; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer;">
-      Кіру
-    </button>
-  </form>
-</div>
-{% endblock %}
+        function switchSsoLang(lang) {
+            document.querySelectorAll('.sso-tab-btn').forEach(b => b.classList.remove('active'));
+            const tab = document.getElementById('tab-' + lang);
+            if (tab) tab.classList.add('active');
+            localStorage.setItem('su_lang', lang);
+
+            const t = SSO_LANG[lang] || SSO_LANG.kk;
+            document.getElementById('sso-sys-title').textContent = t.sysTitle;
+            document.getElementById('sso-login-input').placeholder = t.loginPh;
+            document.getElementById('sso-pass-input').placeholder = t.passPh;
+            document.getElementById('sso-submit-btn').textContent = t.submit;
+            document.getElementById('sso-reg-link').textContent = t.regLink;
+        }
+
+        function togglePassVisibility() {
+            const inp = document.getElementById('sso-pass-input');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('su_lang') || 'kk';
+            switchSsoLang(saved);
+        });
+    </script>
+</body>
+</html>

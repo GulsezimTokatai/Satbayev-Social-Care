@@ -1,92 +1,489 @@
 {% extends 'students/base.html' %}
+
+{% block title %}Өтініштер беру - Satbayev Social Care{% endblock %}
+{% block page_title %}Өтініштер беру / Жаңа өтінім{% endblock %}
+
 {% block content %}
-<div class="page-head">
-  <div>
-    <h1 class="page-title">Жаңа өтінім</h1>
-    <p class="page-sub">Әлеуметтік санатты таңдап, қажетті құжаттарды жүктеңіз</p>
-  </div>
+<style>
+    .apply-container {
+        max-width: 780px;
+        margin: 0 auto 32px auto;
+        background: var(--su-white);
+        border: 1px solid var(--su-border);
+        border-radius: 10px;
+        padding: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--su-blue);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 24px;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+    /* 4 қадамдық индикатор (Stepper) */
+    .stepper {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        position: relative;
+        margin-bottom: 32px;
+    }
+
+    .stepper::before {
+        content: "";
+        position: absolute;
+        top: 16px;
+        left: 10%;
+        right: 10%;
+        height: 2px;
+        background: var(--su-border);
+        z-index: 1;
+    }
+
+    .step-item {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        width: 25%;
+        text-align: center;
+    }
+
+    .step-circle {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--su-white);
+        border: 2px solid var(--su-border);
+        color: var(--su-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 700;
+        transition: all 0.25s ease;
+    }
+
+    .step-label {
+        font-size: 12px;
+        color: var(--su-muted);
+        font-weight: 500;
+        transition: all 0.25s ease;
+    }
+
+    /* Белсенді қадам */
+    .step-item.active .step-circle {
+        background: var(--su-blue);
+        border-color: var(--su-blue);
+        color: white;
+        box-shadow: 0 0 0 4px rgba(0, 84, 166, 0.12);
+    }
+
+    .step-item.active .step-label {
+        color: var(--su-blue);
+        font-weight: 600;
+    }
+
+    /* Аяқталған қадам */
+    .step-item.done .step-circle {
+        background: #10B981;
+        border-color: #10B981;
+        color: white;
+    }
+
+    .step-item.done .step-label {
+        color: #059669;
+        font-weight: 600;
+    }
+
+    /* Форма элементтері */
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--su-text);
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid var(--su-border);
+        border-radius: 6px;
+        font-family: 'Inter', sans-serif;
+        font-size: 14px;
+        color: var(--su-text);
+        background: var(--su-white);
+        transition: 0.2s;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--su-blue);
+        box-shadow: 0 0 0 3px rgba(0, 84, 166, 0.1);
+    }
+
+    /* Құжат жүктеу (Dropzone) */
+    .upload-box {
+        border: 2px dashed #CBD5E1;
+        border-radius: 8px;
+        padding: 28px 20px;
+        text-align: center;
+        background: #F8FAFC;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    .upload-box:hover {
+        border-color: var(--su-blue);
+        background: #F0F7FF;
+    }
+
+    .upload-icon {
+        width: 36px;
+        height: 36px;
+        color: var(--su-blue);
+        margin-bottom: 8px;
+    }
+
+    .upload-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--su-text);
+        margin-bottom: 4px;
+    }
+
+    .upload-hint {
+        font-size: 12px;
+        color: var(--su-muted);
+    }
+
+    /* Жүктелген файлдар тізімі */
+    .file-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .file-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        background: #F8FAFC;
+        border: 1px solid var(--su-border);
+        border-radius: 6px;
+        font-size: 13px;
+    }
+
+    .file-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .file-badge {
+        background: #DBEAFE;
+        color: var(--su-blue);
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 4px;
+    }
+
+    .remove-file-btn {
+        background: none;
+        border: none;
+        color: #EF4444;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    /* Батырмалар */
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .btn-submit-su {
+        background: var(--su-blue);
+        color: white;
+        border: none;
+        padding: 11px 24px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn-submit-su:hover {
+        background: #004282;
+    }
+
+    .btn-cancel-su {
+        background: var(--su-white);
+        color: var(--su-text);
+        border: 1px solid var(--su-border);
+        padding: 11px 24px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .btn-cancel-su:hover {
+        background: #F1F5F9;
+    }
+
+    /* UX тестілеу блогы */
+    .ux-card {
+        max-width: 780px;
+        margin: 0 auto;
+        background: var(--su-white);
+        border: 1px solid var(--su-border);
+        border-radius: 10px;
+        padding: 24px;
+    }
+</style>
+
+<div class="apply-container">
+    <a href="{% url 'students:dashboard' %}" class="back-link">
+        ← Басты бетке қайту
+    </a>
+
+    <!-- 4 қадамды интерактивті индикатор -->
+    <div class="stepper">
+        <div class="step-item active" id="step-1">
+            <div class="step-circle" id="circle-1">1</div>
+            <span class="step-label">Санат таңдау</span>
+        </div>
+        <div class="step-item" id="step-2">
+            <div class="step-circle" id="circle-2">2</div>
+            <span class="step-label">Мәліметтер</span>
+        </div>
+        <div class="step-item" id="step-3">
+            <div class="step-circle" id="circle-3">3</div>
+            <span class="step-label">Құжаттар жүктеу</span>
+        </div>
+        <div class="step-item" id="step-4">
+            <div class="step-circle" id="circle-4">4</div>
+            <span class="step-label">Жіберу</span>
+        </div>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" id="apply-form">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label class="form-label">Әлеуметтік көмек санаты</label>
+            <select name="category" id="category-input" class="form-control" required onchange="updateSteps()">
+                <option value="">-- Санатты таңдаңыз --</option>
+                <option value="large_family">Көпбалалы отбасыдан шыққан студенттерге көмек</option>
+                <option value="dormitory">Жатақханадан орын бөлу (жеңілдікпен)</option>
+                <option value="social_scholarship">Мемлекеттік әлеуметтік стипендия</option>
+                <option value="one_time_aid">Біржолғы материалдық көмек</option>
+                <option value="onay_discount">Оңай (ONAY) көлік картасына жеңілдік</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Студенттің Т.А.Ә.</label>
+            <input type="text" name="full_name" id="name-input" class="form-control" placeholder="Тегі Аты Әкесінің аты" required oninput="updateSteps()">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">ID / Студенттік билет</label>
+            <input type="text" name="student_id" id="id-input" class="form-control" placeholder="Мысалы: 23B03..." required oninput="updateSteps()">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Институт</label>
+            <select name="institute" id="inst-input" class="form-control" required onchange="updateSteps()">
+                <option value="">-- Институтты таңдаңыз --</option>
+                <option value="iait">Автоматтандыру және ақпараттық технологиялар институты (ААТИ)</option>
+                <option value="geology">Қ. Тұрысов атындағы Геология және мұнай-газ ісі институты</option>
+                <option value="mining">Ө. Байқоңыров атындағы Тау-кен металлургия институты</option>
+                <option value="architecture">Т. Бәсенов атындағы Сәулет және құрылыс институты</option>
+                <option value="energy">Энергетика және машина жасау институты</option>
+            </select>
+        </div>
+
+        <!-- Құжат жүктеу аймағы (Бастапқыда таза) -->
+        <div class="form-group">
+            <label class="form-label">Құжаттарды жүктеу</label>
+            <label for="doc-upload" class="upload-box">
+                <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                </svg>
+                <div class="upload-title">Құжаттарды жүктеу үшін басыңыз немесе осында сүйреңіз</div>
+                <div class="upload-hint">Тек PDF, JPEG немесе PNG форматындағы анық құжаттар (макс. 10 МБ)</div>
+                <input id="doc-upload" type="file" name="document" accept=".pdf,.jpg,.jpeg,.png" style="display: none;" onchange="handleFileSelect(this)">
+            </label>
+
+            <!-- Тек пайдаланушы таңдаған файл ғана шығады -->
+            <div class="file-list" id="file-list"></div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Қосымша түсініктеме / Өтініш негіздемесі</label>
+            <textarea name="reason" rows="3" class="form-control" placeholder="Өтініш бойынша қосымша мәлімет жазыңыз..."></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-submit-su">Өтінімді жіберу</button>
+            <a href="{% url 'students:dashboard' %}" class="btn-cancel-su">Күшін жою</a>
+        </div>
+    </form>
 </div>
 
-<div class="card">
-  <form method="post" enctype="multipart/form-data" id="appForm">
-    {% csrf_token %}
-
-    {% for field in form %}
-      {% if 'category' in field.name or 'санат' in field.label|lower %}
-        <!-- ӘЛЕУМЕТТІК САНАТ (Тізім + Басқасы) -->
-        <p>
-          <label for="catSelect">{{ field.label }}:</label>
-          <select id="catSelect" onchange="handleCategoryChange()" required style="cursor:pointer;">
-            <option value="" disabled selected>-- Әлеуметтік санатты таңдаңыз --</option>
-            <option value="Көпбалалы отбасы">Көпбалалы отбасы</option>
-            <option value="Толық емес отбасы">Толық емес отбасы</option>
-            <option value="Мүмкіндігі шектеулі студент">Мүмкіндігі шектеулі студент</option>
-            <option value="Жетім немесе ата-ана қамқорлығынсыз қалған студент">Жетім немесе ата-ана қамқорлығынсыз қалған студент</option>
-            <option value="Аз қамтылған отбасы (АӘК алушы)">Аз қамтылған отбасы (АӘК алушы)</option>
-            <option value="Жатақханадан орын алу">Жатақханадан орын алу</option>
-            <option value="Психологиялық кеңеске жазылу">Психологиялық кеңеске жазылу</option>
-            <option value="other">✏️ Басқасы (өзім жазамын)</option>
-          </select>
-
-          <!-- "Басқасы" таңдалғанда ашылатын қосымша өріс -->
-          <input type="text" id="customCatInput" placeholder="Өз санатыңызды жазыңыз..." 
-                 oninput="syncCustomCategory()" 
-                 style="display:none; margin-top:10px; border-color:var(--blue); background:#fff;">
-
-          <!-- Django-ға нақты мән жіберетін жасырын өріс -->
-          <input type="hidden" name="{{ field.html_name }}" id="realCategoryInput" value="{{ field.value|default:'' }}">
-          {% if field.errors %}<span class="errorlist">{{ field.errors }}</span>{% endif %}
-        </p>
-      {% else %}
-        <!-- Қалған өрістер (Құжат PDF, Себебі / Ескерту) -->
-        <p>
-          {{ field.label_tag }}
-          {{ field }}
-          {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
-          {% if field.errors %}<span class="errorlist">{{ field.errors }}</span>{% endif %}
-        </p>
-      {% endif %}
-    {% endfor %}
-
-    <div style="display:flex; gap:10px; margin-top:18px;">
-      <button type="submit" class="btn">Жіберу</button>
-      <a href="{% url 'students:my_applications' %}" class="btn out">Бас тарту</a>
+<!-- UX-тестілеу көрсеткіштері -->
+<div class="ux-card">
+    <div class="card-header-flex">
+        <h4 class="card-section-title">UX-тестілеу көрсеткіштері (Өтінім беру сценарийі)</h4>
+        <div style="display: flex; gap: 10px; align-items: center; font-size: 12px;">
+            <span style="background: #EFF6FF; color: var(--su-blue); padding: 4px 10px; border-radius: 6px; font-weight: 600;">Ағымдағы уақыт: 00:04</span>
+            <span style="background: #F1F5F9; padding: 4px 10px; border-radius: 6px; font-weight: 600;">Қателер: 0</span>
+        </div>
     </div>
-  </form>
+    <table class="su-table">
+        <thead>
+            <tr>
+                <th>Пайдаланушы</th>
+                <th>Берілген тапсырма</th>
+                <th>Нәтиже</th>
+                <th>Уақыт</th>
+                <th>Қателер</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Пайдаланушы 1</strong></td>
+                <td>Тіркелу және қызметті табу</td>
+                <td><span class="badge badge-approved">✓ Орындалды</span></td>
+                <td>00:45 (45 сек)</td>
+                <td>0</td>
+            </tr>
+            <tr>
+                <td><strong>Пайдаланушы 2</strong></td>
+                <td>Әлеуметтік қолдауға өтінім беру</td>
+                <td><span class="badge badge-approved">✓ Орындалды</span></td>
+                <td>01:12 (72 сек)</td>
+                <td>1</td>
+            </tr>
+            <tr>
+                <td><strong>Пайдаланушы 3 (Ағымдағы)</strong></td>
+                <td>Онлайн өтінімді толтырып жіберу</td>
+                <td><span class="badge badge-pending">Орындалуда</span></td>
+                <td>00:04 (4 сек)</td>
+                <td>0</td>
+            </tr>
+        </tbody>
+    </table>
 </div>
 
 <script>
-  const catSelect = document.getElementById('catSelect');
-  const customInput = document.getElementById('customCatInput');
-  const realInput = document.getElementById('realCategoryInput');
+let hasFile = false;
 
-  function handleCategoryChange() {
-    if (catSelect.value === 'other') {
-      customInput.style.display = 'block';
-      customInput.required = true;
-      customInput.focus();
-      realInput.value = customInput.value;
+function setStepState(num, state) {
+    const step = document.getElementById('step-' + num);
+    const circle = document.getElementById('circle-' + num);
+    step.classList.remove('active', 'done');
+    if (state === 'done') {
+        step.classList.add('done');
+        circle.textContent = '✓';
+    } else if (state === 'active') {
+        step.classList.add('active');
+        circle.textContent = num;
     } else {
-      customInput.style.display = 'none';
-      customInput.required = false;
-      realInput.value = catSelect.value;
+        circle.textContent = num;
     }
-  }
+}
 
-  function syncCustomCategory() {
-    realInput.value = customInput.value;
-  }
+function updateSteps() {
+    const cat = document.getElementById('category-input').value !== '';
+    const name = document.getElementById('name-input').value.trim() !== '';
+    const sid = document.getElementById('id-input').value.trim() !== '';
+    const inst = document.getElementById('inst-input').value !== '';
+    const detailsDone = name && sid && inst;
 
-  // Егер формада қате болып бет қайта жүктелсе, бұрынғы мәнді қалпына келтіру
-  if (realInput && realInput.value) {
-    const exists = Array.from(catSelect.options).some(opt => opt.value === realInput.value);
-    if (exists) {
-      catSelect.value = realInput.value;
+    // 1-қадам: Санат таңдау
+    setStepState(1, cat ? 'done' : 'active');
+
+    // 2-қадам: Мәліметтер
+    if (!cat) {
+        setStepState(2, 'pending');
     } else {
-      catSelect.value = 'other';
-      customInput.style.display = 'block';
-      customInput.value = realInput.value;
+        setStepState(2, detailsDone ? 'done' : 'active');
     }
-  }
+
+    // 3-қадам: Құжаттар жүктеу
+    if (!cat || !detailsDone) {
+        setStepState(3, 'pending');
+    } else {
+        setStepState(3, hasFile ? 'done' : 'active');
+    }
+
+    // 4-қадам: Жіберу
+    if (cat && detailsDone && hasFile) {
+        setStepState(4, 'active');
+    } else {
+        setStepState(4, 'pending');
+    }
+}
+
+function handleFileSelect(input) {
+    const list = document.getElementById('file-list');
+    list.innerHTML = '';
+    if (input.files && input.files[0]) {
+        hasFile = true;
+        const file = input.files[0];
+        const ext = file.name.split('.').pop().toUpperCase();
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+        const item = document.createElement('div');
+        item.className = 'file-item';
+        item.innerHTML = `
+            <div class="file-info">
+                <span class="file-badge">${ext}</span>
+                <span>${file.name} <span style="color: var(--su-muted);">(${sizeMB} MB)</span></span>
+            </div>
+            <button type="button" class="remove-file-btn" onclick="clearFile()">✕</button>
+        `;
+        list.appendChild(item);
+    } else {
+        hasFile = false;
+    }
+    updateSteps();
+}
+
+function clearFile() {
+    const input = document.getElementById('doc-upload');
+    input.value = '';
+    document.getElementById('file-list').innerHTML = '';
+    hasFile = false;
+    updateSteps();
+}
 </script>
 {% endblock %}

@@ -1,15 +1,17 @@
 from django.urls import path
 from django.contrib.auth.views import LoginView, LogoutView
 from . import views
+from .forms import StudentLoginForm
 
 app_name = 'students'
 
 urlpatterns = [
     path('', views.dashboard, name='dashboard'),
-    path('login/', LoginView.as_view(template_name='students/login.html'), name='login'),
+    path('login/', LoginView.as_view(template_name='students/login.html',
+                                 authentication_form=StudentLoginForm), name='login'),
     path('logout/', LogoutView.as_view(next_page='students:login'), name='logout'),
     path('register/', views.register, name='register'),
-
+    path('design-system/', views.design_system, name='design_system'),
     path('profile/', views.profile, name='profile'),
     path('apply/', views.apply, name='apply'),
     path('applications/', views.my_applications, name='my_applications'),

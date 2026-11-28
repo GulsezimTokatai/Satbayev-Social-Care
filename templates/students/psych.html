@@ -1,29 +1,509 @@
 {% extends 'students/base.html' %}
+
+{% block title %}Психологиялық көмек - Satbayev Social Care{% endblock %}
+{% block page_title %}Психологиялық қолдау және кеңес беру{% endblock %}
+
 {% block content %}
-<div class="page-head">
-  <div>
-    <h1 class="page-title">Психологиялық көмек</h1>
-    <p class="page-sub">Сіздің психологиялық саулығыңыз — біздің басты назарымызда</p>
-  </div>
+<style>
+    /* 1. Жоғарғы баннер */
+    .psych-hero {
+        background: var(--su-white);
+        border: 1px solid var(--su-border);
+        border-left: 5px solid var(--su-blue);
+        border-radius: 10px;
+        padding: 24px 28px;
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .psych-hero h2 {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--su-text);
+        margin-bottom: 6px;
+    }
+
+    .psych-hero p {
+        font-size: 13px;
+        color: var(--su-muted);
+        max-width: 600px;
+        line-height: 1.5;
+    }
+
+    .privacy-pill {
+        background: #EBF5FF;
+        color: var(--su-blue);
+        padding: 8px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* 2. Психологты таңдау және жазылу блогы (Суреттегідей 2 бағанды) */
+    .booking-section {
+        background: var(--su-white);
+        border: 1px solid var(--su-border);
+        border-radius: 10px;
+        padding: 24px 28px;
+        margin-bottom: 24px;
+    }
+
+    .section-heading {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--su-text);
+        margin-bottom: 20px;
+    }
+
+    .booking-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 24px;
+    }
+
+    @media (max-width: 850px) {
+        .booking-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Сол жақ: Психологтар тізімі */
+    .psychologist-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .psych-person-card {
+        border: 1.5px solid var(--su-border);
+        border-radius: 8px;
+        padding: 16px 18px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: var(--su-white);
+    }
+
+    .psych-person-card:hover {
+        border-color: var(--su-cyan);
+    }
+
+    .psych-person-card.selected {
+        border-color: var(--su-blue);
+        background: #F8FBFF;
+        box-shadow: 0 4px 12px rgba(0, 84, 166, 0.06);
+    }
+
+    .person-top {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 12px;
+    }
+
+    .person-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #E0F2FE;
+        color: var(--su-blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 700;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .person-name {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--su-text);
+    }
+
+    .person-role {
+        font-size: 12px;
+        color: var(--su-muted);
+        margin-top: 2px;
+    }
+
+    .btn-select-time {
+        width: 100%;
+        padding: 9px 14px;
+        background: var(--su-blue);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .psych-person-card:not(.selected) .btn-select-time {
+        background: #F1F5F9;
+        color: var(--su-text);
+    }
+
+    /* Оң жақ: Күнтізбе және уақыт слоттары */
+    .calendar-box {
+        border: 1px solid var(--su-border);
+        border-radius: 8px;
+        padding: 18px 20px;
+        background: #FAFCFF;
+    }
+
+    .cal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .cal-nav-btn {
+        background: var(--su-white);
+        border: 1px solid var(--su-border);
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        cursor: pointer;
+        color: var(--su-text);
+        font-weight: 700;
+    }
+
+    .cal-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 6px;
+        text-align: center;
+        margin-bottom: 18px;
+    }
+
+    .cal-weekday {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--su-muted);
+        padding-bottom: 6px;
+    }
+
+    .cal-day {
+        padding: 7px 0;
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 6px;
+        cursor: pointer;
+        background: var(--su-white);
+        border: 1px solid transparent;
+        transition: 0.15s;
+    }
+
+    .cal-day:hover:not(.empty) {
+        border-color: var(--su-blue);
+        color: var(--su-blue);
+    }
+
+    .cal-day.active {
+        background: var(--su-blue);
+        color: white;
+        font-weight: 700;
+    }
+
+    .cal-day.empty {
+        background: transparent;
+        cursor: default;
+    }
+
+    /* Уақыт слоттары */
+    .time-slots {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .slot-btn {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 14px;
+        background: #EBF5FF;
+        border: 1px solid #BFDBFE;
+        border-radius: 6px;
+        color: var(--su-blue);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .slot-btn:hover, .slot-btn.chosen {
+        background: var(--su-blue);
+        color: white;
+        border-color: var(--su-blue);
+    }
+
+    .btn-confirm-booking {
+        width: 100%;
+        padding: 11px;
+        background: #10B981;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: none;
+    }
+
+    .booking-success-msg {
+        display: none;
+        background: #DEF7EC;
+        color: #03543F;
+        padding: 10px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 10px;
+    }
+
+    /* 3. Төменгі өзін-өзі бағалау тесті блогы (Суреттегідей) */
+    .test-banner-card {
+        background: var(--su-white);
+        border: 1px solid var(--su-border);
+        border-radius: 10px;
+        padding: 20px 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .test-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .test-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        background: #EBF5FF;
+        color: var(--su-blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-start-test {
+        background: var(--su-blue);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-start-test:hover {
+        background: #004282;
+    }
+</style>
+
+<!-- 1. Жоғарғы бөлім: Жалғыз емессіз -->
+<div class="psych-hero">
+    <div>
+        <h2>Жалғыз емессіз.</h2>
+        <p>Кез келген қиындықта кәсіби университет психологының көмегіне жүгініңіз. Барлық кеңестер тегін әрі толық құпиялылыққа кепілдік беріледі.</p>
+    </div>
+    <div class="privacy-pill">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+        100% Құпия және Тегін
+    </div>
 </div>
 
-<div class="split-grid">
-  <div class="card">
-    <h3 style="color:var(--navy);margin-bottom:14px">Қолдау бағыттары</h3>
-    <ul class="checks">
-      <li><i data-lucide="check-circle-2" style="color:var(--blue);width:18px"></i> Кәсіби психологпен жеке кеңес</li>
-      <li><i data-lucide="check-circle-2" style="color:var(--blue);width:18px"></i> Онлайн және офлайн форматта қолдау</li>
-      <li><i data-lucide="check-circle-2" style="color:var(--blue);width:18px"></i> Толық құпиялылық сақталады</li>
-      <li><i data-lucide="check-circle-2" style="color:var(--blue);width:18px"></i> Жүйке және оқу мәселелері бойынша көмек</li>
-    </ul>
-    <a href="{% url 'students:apply' %}" class="btn" style="margin-top:16px">Кеңеске жазылу →</a>
-  </div>
+<!-- 2. Психологты таңдау және жазылу -->
+<div class="booking-section">
+    <h3 class="section-heading">Психологты таңдау және жазылу</h3>
 
-  <div class="card">
-    <h3 style="color:var(--navy);margin-bottom:10px">Жедел көмек</h3>
-    <p style="font-size:13.5px;color:var(--muted);line-height:1.6">
-      Қабылдау уақыты мен байланыс нөмірлерін университеттің Social Care қызметінен нақтылаңыз.
-    </p>
-  </div>
+    <div class="booking-grid">
+        <!-- Сол жақ: Мамандар -->
+        <div class="psychologist-list">
+            <div class="psych-person-card selected" id="psych-1" onclick="selectPsychologist(1, 'Ахметова А. С.')">
+                <div class="person-top">
+                    <div class="person-avatar">АС</div>
+                    <div>
+                        <div class="person-name">Ахметова А. С.</div>
+                        <div class="person-role">Жоғары санатты психолог · ГУК, 214-каб.</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-select-time">Уақыт таңдау / Жазылу</button>
+            </div>
+
+            <div class="psych-person-card" id="psych-2" onclick="selectPsychologist(2, 'Жұмабаев Б. Қ.')">
+                <div class="person-top">
+                    <div class="person-avatar">БЖ</div>
+                    <div>
+                        <div class="person-name">Жұмабаев Б. Қ.</div>
+                        <div class="person-role">Практикалық психолог · Онлайн / Офлайн</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-select-time">Маманды таңдау</button>
+            </div>
+        </div>
+
+        <!-- Оң жақ: Күнтізбе және Уақыт -->
+        <div class="calendar-box">
+            <div class="cal-header">
+                <button type="button" class="cal-nav-btn">‹</button>
+                <span>Қараша 2026</span>
+                <button type="button" class="cal-nav-btn">›</button>
+            </div>
+
+            <div class="cal-grid">
+                <div class="cal-weekday">Дс</div>
+                <div class="cal-weekday">Сс</div>
+                <div class="cal-weekday">Ср</div>
+                <div class="cal-weekday">Бс</div>
+                <div class="cal-weekday">Жм</div>
+                <div class="cal-weekday">Сб</div>
+                <div class="cal-weekday">Жк</div>
+
+                <div class="cal-day empty"></div>
+                <div class="cal-day empty"></div>
+                <div class="cal-day empty"></div>
+                <div class="cal-day empty"></div>
+                <div class="cal-day empty"></div>
+                <div class="cal-day empty"></div>
+                <div class="cal-day" onclick="selectDay(this, '1 қараша')">1</div>
+
+                <div class="cal-day" onclick="selectDay(this, '2 қараша')">2</div>
+                <div class="cal-day" onclick="selectDay(this, '3 қараша')">3</div>
+                <div class="cal-day" onclick="selectDay(this, '4 қараша')">4</div>
+                <div class="cal-day" onclick="selectDay(this, '5 қараша')">5</div>
+                <div class="cal-day" onclick="selectDay(this, '6 қараша')">6</div>
+                <div class="cal-day" onclick="selectDay(this, '7 қараша')">7</div>
+                <div class="cal-day" onclick="selectDay(this, '8 қараша')">8</div>
+
+                <div class="cal-day" onclick="selectDay(this, '9 қараша')">9</div>
+                <div class="cal-day" onclick="selectDay(this, '10 қараша')">10</div>
+                <div class="cal-day" onclick="selectDay(this, '11 қараша')">11</div>
+                <div class="cal-day" onclick="selectDay(this, '12 қараша')">12</div>
+                <div class="cal-day" onclick="selectDay(this, '13 қараша')">13</div>
+                <div class="cal-day" onclick="selectDay(this, '14 қараша')">14</div>
+                <div class="cal-day" onclick="selectDay(this, '15 қараша')">15</div>
+
+                <div class="cal-day" onclick="selectDay(this, '16 қараша')">16</div>
+                <div class="cal-day" onclick="selectDay(this, '17 қараша')">17</div>
+                <div class="cal-day" onclick="selectDay(this, '18 қараша')">18</div>
+                <div class="cal-day" onclick="selectDay(this, '19 қараша')">19</div>
+                <div class="cal-day" onclick="selectDay(this, '20 қараша')">20</div>
+                <div class="cal-day" onclick="selectDay(this, '21 қараша')">21</div>
+                <div class="cal-day" onclick="selectDay(this, '22 қараша')">22</div>
+
+                <div class="cal-day" onclick="selectDay(this, '23 қараша')">23</div>
+                <div class="cal-day" onclick="selectDay(this, '24 қараша')">24</div>
+                <div class="cal-day" onclick="selectDay(this, '25 қараша')">25</div>
+                <div class="cal-day" onclick="selectDay(this, '26 қараша')">26</div>
+                <div class="cal-day" onclick="selectDay(this, '27 қараша')">27</div>
+                <div class="cal-day" onclick="selectDay(this, '28 қараша')">28</div>
+                <div class="cal-day" onclick="selectDay(this, '29 қараша')">29</div>
+
+                <div class="cal-day active" onclick="selectDay(this, '30 қараша')">30</div>
+            </div>
+
+            <div class="time-slots">
+                <button type="button" class="slot-btn" onclick="chooseSlot(this, '10:30 – 11:30')">
+                    <span>Таңертеңгі уақыт</span>
+                    <span>10:30 – 11:30</span>
+                </button>
+                <button type="button" class="slot-btn" onclick="chooseSlot(this, '14:00 – 15:00')">
+                    <span>Түстен кейін</span>
+                    <span>14:00 – 15:00</span>
+                </button>
+            </div>
+
+            <button type="button" class="btn-confirm-booking" id="confirm-btn" onclick="confirmBooking()">
+                Жазылуды растау ✓
+            </button>
+            <div class="booking-success-msg" id="booking-msg"></div>
+        </div>
+    </div>
 </div>
+
+<!-- 3. Төменгі бөлім: Психологиялық өзін-өзі бағалау тесті -->
+<div class="test-banner-card">
+    <div class="test-left">
+        <div class="test-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+            </svg>
+        </div>
+        <div>
+            <h4 style="font-family: 'Montserrat', sans-serif; font-size: 15px; font-weight: 700; color: var(--su-text); margin-bottom: 3px;">
+                Психологиялық өзін-өзі бағалау тесті (Құпия)
+            </h4>
+            <p style="font-size: 12px; color: var(--su-muted);">
+                Стресс пен эмоционалдық күйзеліс деңгейін 2 минут ішінде тексеріңіз. Нәтиже тек өзіңізге көрінеді.
+            </p>
+        </div>
+    </div>
+    <button type="button" class="btn-start-test" onclick="alert('Экспресс-тест модулі іске қосылуда (5 сұрақ)...')">Тестті өту</button>
+</div>
+
+<script>
+    let selectedPsych = 'Ахметова А. С.';
+    let selectedDate = '30 қараша';
+    let selectedTime = '';
+
+    function selectPsychologist(id, name) {
+        selectedPsych = name;
+        document.querySelectorAll('.psych-person-card').forEach(c => {
+            c.classList.remove('selected');
+            c.querySelector('.btn-select-time').textContent = 'Маманды таңдау';
+        });
+        const card = document.getElementById('psych-' + id);
+        card.classList.add('selected');
+        card.querySelector('.btn-select-time').textContent = 'Уақыт таңдау / Жазылу';
+        document.getElementById('booking-msg').style.display = 'none';
+    }
+
+    function selectDay(el, dateStr) {
+        document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('active'));
+        el.classList.add('active');
+        selectedDate = dateStr;
+        document.getElementById('booking-msg').style.display = 'none';
+    }
+
+    function chooseSlot(btn, timeStr) {
+        document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('chosen'));
+        btn.classList.add('chosen');
+        selectedTime = timeStr;
+        document.getElementById('confirm-btn').style.display = 'block';
+        document.getElementById('booking-msg').style.display = 'none';
+    }
+
+    function confirmBooking() {
+        const msg = document.getElementById('booking-msg');
+        msg.innerHTML = `✓ Сіз <strong>${selectedPsych}</strong> маманына <strong>${selectedDate}, сағат ${selectedTime}</strong> уақытына сәтті жазылдыңыз!`;
+        msg.style.display = 'block';
+        document.getElementById('confirm-btn').style.display = 'none';
+    }
+</script>
 {% endblock %}

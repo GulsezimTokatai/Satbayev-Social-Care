@@ -1,0 +1,6 @@
+{% if form.errors %}
+<div class="alert-err" role="alert">
+  <b>Форманы жіберу мүмкін болмады.</b> ⚠ белгісі бар өрістерді тексеріп, қайтадан көріңіз.
+  {{ form.non_field_errors }}
+</div>
+{% endif %}

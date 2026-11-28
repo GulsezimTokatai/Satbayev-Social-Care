@@ -1,27 +1,273 @@
 {% extends 'students/base.html' %}
+
+{% block title %}Әлеуметтік көмек - Satbayev Social Care{% endblock %}
+{% block page_title %}Әлеуметтік көмек және жеңілдіктер{% endblock %}
+
 {% block content %}
-<div class="page-head">
-  <div>
-    <h1 class="page-title">Әлеуметтік көмек</h1>
-    <p class="page-sub">Студенттерге арналған әлеуметтік қолдау түрлері</p>
-  </div>
+<style>
+    .social-header {
+        margin-bottom: 24px;
+    }
+
+    .social-header h2 {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--su-text);
+        margin-bottom: 6px;
+    }
+
+    .social-header p {
+        font-size: 14px;
+        color: var(--su-muted);
+    }
+
+    /* 2 бағанды қызметтер торы */
+    .aid-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .aid-card {
+        background: var(--su-white);
+        border: 1px solid var(--su-border);
+        border-radius: 10px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: all 0.2s ease;
+    }
+
+    .aid-card:hover {
+        border-color: var(--su-cyan);
+        box-shadow: 0 6px 18px rgba(0, 84, 166, 0.06);
+        transform: translateY(-2px);
+    }
+
+    .aid-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 16px;
+    }
+
+    .aid-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        background: #EBF5FF;
+        color: var(--su-blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .status-pill {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 20px;
+        background: #DEF7EC;
+        color: #03543F;
+    }
+
+    .aid-title {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--su-text);
+        margin-bottom: 8px;
+    }
+
+    .aid-desc {
+        font-size: 13px;
+        color: var(--su-muted);
+        line-height: 1.5;
+        margin-bottom: 16px;
+    }
+
+    .aid-docs {
+        background: #F8FAFC;
+        border: 1px solid #F1F5F9;
+        border-radius: 6px;
+        padding: 10px 12px;
+        font-size: 12px;
+        color: #475569;
+        margin-bottom: 18px;
+    }
+
+    .aid-docs strong {
+        color: var(--su-text);
+    }
+
+    .btn-aid-apply {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: var(--su-blue);
+        color: white;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 10px 18px;
+        border-radius: 6px;
+        transition: 0.2s;
+        align-self: flex-start;
+    }
+
+    .btn-aid-apply:hover {
+        background: #004282;
+    }
+
+    /* Төменгі CTA блогы */
+    .support-cta {
+        background: var(--su-white);
+        border: 1px solid var(--su-border);
+        border-left: 5px solid var(--su-blue);
+        border-radius: 8px;
+        padding: 24px 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .support-cta-text h3 {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--su-text);
+        margin-bottom: 4px;
+    }
+
+    .support-cta-text p {
+        font-size: 13px;
+        color: var(--su-muted);
+    }
+
+    .support-cta-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn-outline-su {
+        padding: 10px 18px;
+        border: 1px solid var(--su-blue);
+        color: var(--su-blue);
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+    .btn-outline-su:hover {
+        background: #F0F7FF;
+    }
+</style>
+
+<div class="social-header">
+    <h2>Әлеуметтік көмек түрлері мен бағыттары</h2>
+    <p>Satbayev University студенттеріне көрсетілетін мемлекеттік және университеттік әлеуметтік қолдау бағдарламалары</p>
 </div>
 
-<div class="split-grid">
-  <div class="grid-3">
-    <div class="info-card"><div class="ic"><i data-lucide="wallet"></i></div><b>Материалдық көмек</b><span>Қиын жағдайдағы студенттерге біржолғы қолдау.</span></div>
-    <div class="info-card"><div class="ic"><i data-lucide="home"></i></div><b>Тұрғын үй мәселесі</b><span>Жатақханадан орын алу және жеңілдіктер.</span></div>
-    <div class="info-card"><div class="ic"><i data-lucide="users"></i></div><b>Көпбалалы отбасы</b><span>Растайтын құжаттар негізінде әлеуметтік қолдау.</span></div>
-    <div class="info-card"><div class="ic"><i data-lucide="graduation-cap"></i></div><b>Студенттік жеңілдіктер</b><span>Оқу ақысы мен шәкіртақы бойынша мүмкіндіктер.</span></div>
-    <div class="info-card"><div class="ic"><i data-lucide="message-square"></i></div><b>Кеңес алу</b><span>Әлеуметтік сұрақтар бойынша маман кеңесі.</span></div>
-  </div>
-
-  <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;background:var(--soft)">
-    <div>
-      <h3 style="color:var(--navy);margin-bottom:8px">Біз әрқашан қолдау көрсетуге дайынбыз!</h3>
-      <p style="font-size:13px;color:var(--muted);line-height:1.5">Қажетті санатты таңдап, электронды түрде өтінім қалдырыңыз.</p>
+<div class="aid-grid">
+    <!-- 1. Материалдық көмек -->
+    <div class="aid-card">
+        <div>
+            <div class="aid-card-top">
+                <div class="aid-icon-box">
+                    <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <span class="status-pill">Қолжетімді</span>
+            </div>
+            <h3 class="aid-title">Материалдық көмек</h3>
+            <p class="aid-desc">Қиын өмірлік жағдайға тап болған немесе әлеуметтік осал топтағы студенттерге көрсетілетін біржолғы қаржылай қолдау.</p>
+            <div class="aid-docs">
+                <strong>Қажетті құжаттар:</strong> Жеке куәлік, өтініш, жағдайды растайтын анықтама
+            </div>
+        </div>
+        <a href="{% url 'students:apply' %}" class="btn-aid-apply">Өтінім беру →</a>
     </div>
-    <a href="{% url 'students:apply' %}" class="btn" style="margin-top:20px">Өтінім беру →</a>
-  </div>
+
+    <!-- 2. Тұрғын үй мәселесі -->
+    <div class="aid-card">
+        <div>
+            <div class="aid-card-top">
+                <div class="aid-icon-box">
+                    <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                    </svg>
+                </div>
+                <span class="status-pill">Қолжетімді</span>
+            </div>
+            <h3 class="aid-title">Тұрғын үй мәселесі (Жатақхана)</h3>
+            <p class="aid-desc">Жатақханадан бірінші кезекте орын алу және тұру ақысы бойынша қарастырылған әлеуметтік жеңілдіктер.</p>
+            <div class="aid-docs">
+                <strong>Қажетті құжаттар:</strong> Отбасы құрамы туралы анықтама, әлеуметтік мәртебе құжаты
+            </div>
+        </div>
+        <a href="{% url 'students:apply' %}" class="btn-aid-apply">Өтінім беру →</a>
+    </div>
+
+    <!-- 3. Көпбалалы және аз қамтылған отбасы -->
+    <div class="aid-card">
+        <div>
+            <div class="aid-card-top">
+                <div class="aid-icon-box">
+                    <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </div>
+                <span class="status-pill">Қолжетімді</span>
+            </div>
+            <h3 class="aid-title">Көпбалалы және аз қамтылған отбасы</h3>
+            <p class="aid-desc">Көпбалалы отбасынан шыққан немесе атаулы әлеуметтік көмек (АӘК) алатын отбасы студенттеріне арналған қолдау.</p>
+            <div class="aid-docs">
+                <strong>Қажетті құжаттар:</strong> Көпбалалы отбасы куәлігі немесе АӘК анықтамасы
+            </div>
+        </div>
+        <a href="{% url 'students:apply' %}" class="btn-aid-apply">Өтінім беру →</a>
+    </div>
+
+    <!-- 4. Студенттік жеңілдіктер -->
+    <div class="aid-card">
+        <div>
+            <div class="aid-card-top">
+                <div class="aid-icon-box">
+                    <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                    </svg>
+                </div>
+                <span class="status-pill">Ашық</span>
+            </div>
+            <h3 class="aid-title">Студенттік жеңілдіктер</h3>
+            <p class="aid-desc">Оқу ақысына жеңілдік алу, қосымша шәкіртақылар тағайындау және ерекше білім беру қажеттіліктері бар студенттерді қолдау.</p>
+            <div class="aid-docs">
+                <strong>Қажетті құжаттар:</strong> Транскрипт, әлеуметтік мәртебені растайтын құжат
+            </div>
+        </div>
+        <a href="{% url 'students:apply' %}" class="btn-aid-apply">Өтінім беру →</a>
+    </div>
+</div>
+
+<!-- Төменгі қолдау блогы -->
+<div class="support-cta">
+    <div class="support-cta-text">
+        <h3>Біз әрқашан қолдау көрсетуге дайынбыз!</h3>
+        <p>Қажетті санатты таңдап, құжаттарды онлайн жүктеңіз немесе сұрақтарыңыз болса AI көмекшіге жазыңыз.</p>
+    </div>
+    <div class="support-cta-actions">
+        <a href="{% url 'students:apply' %}" class="btn-aid-apply">Өтінім беру →</a>
+        <a href="{% url 'students:assistant' %}" class="btn-outline-su">AI көмекшіден кеңес алу</a>
+    </div>
 </div>
 {% endblock %}
